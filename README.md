@@ -99,11 +99,13 @@ circuit-breakers-recomp/
 ├── src/                           feature code, one file per package
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
 ├── assets/                        the app icon and the README screenshot
-├── packaging/                     release recipe and player instructions
-├── scripts/                       packaging scripts
+├── packaging/                     build kit scripts and player instructions
+├── scripts/                       build kit, version, boot test and exe check scripts
+├── docs/RELEASING.md              how a release is made
 ├── tools/                         symbol sync, app icon drawing (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
+├── CHANGELOG.md                   changes per release
 └── VERSION                        base version
 ```
 

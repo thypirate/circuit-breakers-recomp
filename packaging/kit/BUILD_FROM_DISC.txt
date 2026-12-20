@@ -1,0 +1,96 @@
+Circuit Breakers Recompiled @VERSION@ - build kit (@PLATFORM@)
+
+This is not the game. It is the source of the recompiled port plus a launcher
+(Windows) or script that builds the game on your computer from YOUR OWN
+Circuit Breakers disc (USA, SLUS-00697). No game data, no recompiled game
+code and no Sony BIOS image are included; the free OpenBIOS is used unless
+you add your own BIOS dump. Use a dump of a disc you own.
+
+Windows, quick start
+  1. Extract to a short folder such as C:\Circuit (Windows limits paths to 260
+     characters and the build nests deeply).
+  2. Double-click CircuitBreakers.exe. The first time, its setup installs the
+     framework's build tools once (about 200 MB, with their own Python).
+  3. In the setup, press Browse Disc and pick your disc's .cue file. Keep all
+     nine .bin files in the same folder: tracks 2 to 9 are the music. A BIOS
+     is optional (Browse BIOS; OpenBIOS otherwise).
+  4. Press "Generate & rebuild". It checks the disc and builds the game:
+     this takes a few minutes, and a console window shows the build. When
+     it is done, the game starts.
+  5. After that, double-click CircuitBreakers.exe (or
+     build-release\CircuitBreakers_Recompiled.exe) to play.
+
+You need
+  - a dump of the USA disc as BIN + CUE: one .cue and nine .bin files (one
+    per track) in one folder. The build checks the game data's checksum and
+    the length of every track. It refuses other discs and dumps with missing
+    or cut music files, and names the missing ones.
+  - optional: an SCPH-1001 BIOS dump you made from your own console
+  - Python 3.11 or newer for the scripts (python.org; on Windows tick "Add
+    python.exe to PATH"). Not needed for CircuitBreakers.exe.
+  - about 3 GB of free disk space
+  - a compiler toolchain. Windows: nothing to install, the build downloads
+    the framework's portable cmake/clang toolchain once (about 200 MB).
+    Linux and macOS: cmake, ninja and a C/C++ compiler on PATH are used as
+    they are; without cmake or ninja the portable toolchain is downloaded
+    instead (about 100 MB on macOS, 800 MB on Linux).
+  - 2 to 30 minutes, mostly compiling: shortest on Windows without your own
+    BIOS dump
+
+Linux also needs the libraries SDL3 builds against, for example on
+Debian/Ubuntu:
+    sudo apt install build-essential cmake ninja-build pkg-config \
+      libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+      libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev \
+      libwayland-dev libasound2-dev libpulse-dev libudev-dev
+macOS needs the Xcode Command Line Tools (xcode-select --install);
+"brew install cmake ninja" avoids the toolchain download.
+The Windows build is the one that has been played; Linux and macOS builds
+are untested for this game.
+
+Build with the script (instead of CircuitBreakers.exe)
+  Windows: double-click Build_From_Disc.cmd and drag your .cue into the
+           window, then press Enter; or name the disc and the BIOS in any
+           order:
+             Build_From_Disc.cmd "C:\Games\Circuit Breakers (USA).cue" "C:\Games\SCPH1001.BIN"
+  Linux / macOS:
+             ./build_from_disc.sh "/path/to/Circuit Breakers (USA).cue" --bios /path/to/SCPH1001.BIN
+           On macOS add --app to also get a .app in release-macos/.
+           If macOS blocks the script, run it as: bash build_from_disc.sh ...
+  When it is done, the game's folder (build-release\) opens with
+  CircuitBreakers_Recompiled.exe selected. Without Python installed,
+  Build_From_Disc.cmd uses the one CircuitBreakers.exe's setup brought.
+
+The script and CircuitBreakers.exe run two steps of the psxrecomp framework:
+  generate  verifies the disc and recompiles the game into generated/
+  rebuild   compiles build-release/CircuitBreakers_Recompiled
+If a step fails, its messages say why; it is safe to run the script again.
+
+Play
+  Windows: double-click CircuitBreakers.exe or
+           build-release\CircuitBreakers_Recompiled.exe (HOW_TO_RUN.txt
+           there). After a Build_From_Disc.cmd build with your own BIOS,
+           choose it once in the launcher: Settings > General > BIOS.
+  Linux / macOS: build-release/play.sh (it remembers your disc and BIOS paths).
+
+Cover art: none is included. To show your own in the launcher, put a PNG,
+JPG or TGA image in build-release/artwork/SLUS-00697/. A file with "front"
+in its name is shown first.
+
+Saves and settings live in build-release/. Keep that folder when you move to
+a newer kit: copy saves/ and settings across, or build the new kit and copy
+your old build-release/saves into it. Save states only load in the exact
+build that made them; memory card saves always carry over.
+
+The build copies your dump into disc/ (about 330 MB), and the game plays from
+that copy.
+
+Never share generated/, build-release/ or disc/ from this folder: they are
+derived from your disc.
+
+Licences: this port's original code is MIT (LICENSE). psxrecomp and the files
+listed in LICENSE-PolyForm.md are PolyForm Noncommercial 1.0.0
+(psxrecomp/LICENSE, psxrecomp/PERMISSIONS.md). OpenBIOS
+(psxrecomp/bios/openbios.bin) is MIT.
+The kit and the game it builds include psxrecomp: non-commercial use only.
+KIT_MANIFEST.txt lists the exact source commits.

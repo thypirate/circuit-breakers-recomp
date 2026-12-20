@@ -1,0 +1,44 @@
+# Changelog
+
+This file lists notable changes to the Circuit Breakers recompilation, for players and contributors.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org) and come from the commit subjects (`scripts/version.sh`, counted from
+the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the GitHub Releases page.
+
+Settings written as `CB_...=value` are environment variables for test runs. Players set the same options in the
+launcher.
+
+## [Unreleased]
+
+The first release.
+
+### Added
+
+- **Build kits.** Releases are kits that build the game on your computer from your own disc (USA, SLUS-00697). On
+  Windows, double-click `CircuitBreakers.exe`: its setup asks for the disc, installs the build tools and builds the
+  game; `Build_From_Disc.cmd` is the alternative. On Linux and macOS, use `build_from_disc.sh`. The build checks the
+  disc, including its eight music tracks, and recompiles the game from it. No game data, recompiled game code or BIOS
+  is included; the free OpenBIOS is used unless you add your own SCPH-1001 dump.
+- **Smooth Motion, 60 fps.** The game still runs at its original speed; one in-between picture is drawn for each game
+  picture, so races, battles and the 3D menus move at 60 fps. The pause menu and the result page stay at 30.
+  `CB_60FPS=0` turns it off for a test run.
+- **Widescreen**, 16:9 by default and up to 21:9 with "Fit to window", in races, battles and the 3D menus, with nothing
+  stretched. Rain and snow fall in the added sides too. The intro and logo screens stay 4:3, and the bars beside them
+  can be filled with a dimmed copy of the picture's edges. `CB_WIDESCREEN=4:3` gives the original picture.
+- **Full car models.** Every car keeps its detailed model and separate wheels at any distance, also where you choose
+  one. `CB_CAR_DETAIL=0` turns it off.
+- **Longer view.** In races the course, cars and objects are drawn about twice as far before they fade into the sky.
+  `CB_VIEW=0` turns it off.
+- **Steady geometry.** Roads, walls and cars no longer wobble and textures no longer bend, also in the underwater
+  courses.
+- **Analog controls and vibration** for up to four players, through the game's own analog support: the left stick
+  steers, the right trigger accelerates, the left trigger brakes, LB changes the weapon and RB uses it. `CB_CONTROLS=0`
+  gives the original digital pad.
+- **Button remapping** for keyboard and gamepads, in the launcher.
+
+### Known issues
+
+- On a slower PC the heaviest courses can drop a little below 60 fps for a few seconds of a lap. "Original" under View
+  Distance helps most.
+- The Linux and macOS kits have not been played yet.

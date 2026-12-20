@@ -131,8 +131,13 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
 - `mods/preloaded/packages/`: option packages, one per feature; their code is in `src/`.
 - `assets/`: the app icon, drawn by `tools/icon/draw_icon.py` (Pillow, imagequant), and the README screenshot. Sources and
   rules in `assets/ICON_SOURCE.md`.
-- `packaging/`, `scripts/`: the scaffold's packaging recipe. The build kit tooling comes from Porsche Challenge when the
-  first release is near.
+- `docs/RELEASING.md`, `CHANGELOG.md`: versions, kit build and release steps. `packaging/kit/`, `packaging/windows/`:
+  what a player gets. `scripts/`: `build_setup_host.sh`, `package_source_kit.sh`, `build_kit_cache.sh` and
+  `check_release_assets.sh` (the kits), `version.sh`, `smoke_boot.py` (boot test), `audit_exe.py` (no disc bytes in the
+  exe). `.github/workflows/`: `release.yml`, `check-release.yml`. The scaffold's `package_release.sh`,
+  `package_prebuilt_release.sh`, `packaging/release*` and `packaging/linux/` make prebuilt packages: not used.
+- The kit's build flavor is listed in four places that must stay equal: `codegen_setup.c`,
+  `packaging/kit/Build_From_Disc.cmd`, `packaging/kit/build_from_disc.sh` and `scripts/build_kit_cache.sh`.
 - `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump
   (`psxrecomp/tools/ci/record_pins.sh`).
 
