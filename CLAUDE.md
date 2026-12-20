@@ -39,8 +39,9 @@ presents gamepads as the analog pad the game knows (stick, triggers, vibration f
   form they expect, and check a "no match" result with the other form.
 - Music: the game reads the disc's track list, then plays a whole CD audio track from its start with auto pause, and
   waits for the drive's "data end" interrupt.
-- `psxrecomp_cli.py verify-disc` checks only track 1. A dump with missing music files passes, and the runtime then falls
-  back to the data track without music. Fix this before the first release.
+- The digests in `game.toml` cover only track 1. `[game] required_disc_fps` covers the rest: the track layout of the
+  complete disc. `verify-disc`, `generate`, the launcher and a direct start refuse a dump with missing or cut music files
+  and name the missing ones. Changed bytes inside a music file are not found.
 - The game's text mentions 1-4 players, battle mode, analog control, vibration and an add-on disc.
 
 ## Windows build (primary)
