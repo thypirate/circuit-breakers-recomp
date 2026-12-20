@@ -29,8 +29,14 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 - **View distance**: in races the course, cars and objects are drawn about twice as far before they fade into the sky. The
   original distance stays available.
 
-Planned: remappable controls, set in the game's launcher. The cars, courses and handling stay as
-they were.
+- **Analog controls**: a gamepad's left stick steers gradually, the right trigger accelerates and the left trigger brakes,
+  for all four players, through the game's own analog support. LB changes the weapon, RB uses it. The D-pad and the other
+  buttons work as before, and "Original" is on the launcher's Mods page, with an optional smaller stick dead zone. The
+  game's vibration works for all four players.
+- **Button remapping**: keyboard and gamepad buttons can be changed on the launcher's Controller page. By default the
+  keyboard steers with the arrow keys; X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
+
+The cars, courses and handling stay as they were.
 
 |           |                              |
 | --------- | ---------------------------- |

@@ -1,0 +1,56 @@
+format_version = 5
+id = "cb.enhancement.controls"
+version = "1.0.0"
+name = "Analog Controls"
+author = "circuit-breakers-recomp"
+description = "Plays with a gamepad's stick and triggers through the game's own analog controller support. CB_CONTROLS=1 (0 = original, 2 = small dead zone) overrides the choice for a test run."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "controls"
+name = "Analog Controls"
+description = "Steer with the stick, accelerate and brake with the triggers."
+group = "Gameplay"
+default_enabled = true
+
+[[option]]
+feature = "controls"
+id = "controls"
+label = "Controls"
+description = "Modern: left stick steers gradually, right trigger accelerates, left trigger brakes, left shoulder button changes the weapon, right shoulder button uses it. The D-pad and the other buttons work as before. Original: the digital pad the game starts with. A keyboard is always a digital pad."
+group = "Gameplay"
+type = "choice"
+default = "modern"
+
+[[option.choice]]
+value = "original"
+label = "Original"
+
+[[option.choice]]
+value = "modern"
+label = "Modern (default)"
+
+[[option]]
+feature = "controls"
+id = "stick"
+label = "Stick dead zone"
+description = "Original: the game's own dead zone, almost a third of the stick's travel. Small: steering starts earlier and uses the whole travel. The sharpest turn stays the same."
+group = "Gameplay"
+type = "choice"
+default = "original"
+
+[[option.choice]]
+value = "original"
+label = "Original (default)"
+
+[[option.choice]]
+value = "small"
+label = "Small"
+
+[[plugin]]
+feature = "controls"
+id = "cb.controls"

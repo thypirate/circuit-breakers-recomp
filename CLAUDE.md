@@ -25,7 +25,8 @@ one-player race with CD music. Features so far: 60 fps in races (`src/cb_smooth.
 (`src/cb_widescreen.c`), full car models at any distance (`src/cb_detail.c`), steady geometry (PGXP;
 `src/cb_geometry.c`: the switch, and the underwater courses) and a longer view in races (`src/cb_distance.c`, with larger
 draw buffers and a second ordering table in added memory). `src/cb_course.c` draws the course pieces natively, for speed,
-with the same packets as the game. Next steps: `plan.md` (local) and the newest entries in `scratchpad.md` (local).
+with the same packets as the game. `src/cb_controls.c` presents gamepads as the analog pad the game knows (stick, triggers,
+vibration for players 2-4). Next steps: `plan.md` (local) and the newest entries in `scratchpad.md` (local).
 
 ## Disc facts
 
