@@ -4,15 +4,17 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
 
 > [!WARNING]
-> **Work in progress.** This is an unofficial port and there is no release yet. The project has only just started:
-> the disc is identified, but the game has not been built or booted yet. You need your own copy of the game, which
-> is not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
+> **Work in progress.** This is an unofficial port and there is no release yet. It builds on Windows and boots to the
+> menu, and a one-player race starts, but no full race has been tested. You need your own copy of the game, which is
+> not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
 
 # Status
 
 - **Disc identified**: USA (SLUS-00697), one data track and eight CD audio tracks with the music. The build checks
   the data track's checksum and refuses other versions.
-- **Next**: first build and boot to the title screen, then every course and mode playable, then the features.
+- **Boots**: the intro movie, the menu and the start of a one-player race run on Windows, with the CD music. The menu
+  also comes up with the free OpenBIOS.
+- **Next**: every course and mode playable, including two to four players, then the features.
 
 # Features
 
