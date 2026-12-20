@@ -20,16 +20,16 @@ process carry over; their hook sites, byte patterns and addresses do not. The la
 game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
 `feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
-Status (2026-12-20): disc checked, project skeleton set up. **Nothing has been built or booted yet**, so the build
-recipe below is the Porsche Challenge one with this project's names, not yet proven here. Next steps: `plan.md` (local)
-and the newest entries in `scratchpad.md` (local).
+Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
+one-player race with CD music. No features yet. Next steps: `plan.md` (local) and the newest entries in `scratchpad.md`
+(local).
 
 ## Disc facts
 
 - Nine tracks, one `.bin` each: track 1 is data (MODE2/2352), tracks 2-9 are CD audio with the music. The `.cue` and
   all nine files must stay together.
-- The boot EXE `SLUS_006.97` is the whole game: not a loader, not packed. No code overlays are known; the first boot's
-  run report has to confirm that.
+- The boot EXE `SLUS_006.97` is the whole game: not a loader, not packed. No code overlays are known: a run from boot
+  into a race had no interpreted code.
 - **The EXE is linked at KUSEG addresses** (load 0x00010000, entry 0x0008CDE8, no 0x80 prefix). Give tools and configs the
   form they expect, and check a "no match" result with the other form.
 - Music: the game reads the disc's track list, then plays a whole CD audio track from its start with auto pause, and
@@ -77,7 +77,41 @@ build-win/CircuitBreakers_Recompiled.exe
   SDL_JOYSTICK_DIRECTINPUT=0 SDL_JOYSTICK_GAMEINPUT=0`.
 - At most two copies of the game at once. Only stop processes you started.
 - The run report (`psx_last_run_report.json` beside the exe) has `overlay_loader.disp_native` / `disp_interp`: the quick
-  measure of how much game code ran interpreted. `screenshot` captures native VRAM.
+  measure of how much game code ran interpreted. Read it from a default (HLE) boot: a full LLE boot counts mostly BIOS
+  kernel code. `screenshot_file` (`path`) saves the native frame.
+- For headless runs set `internal_resolution = "1x"` in the `game.toml` of a copied run folder: about 5 times faster than
+  the 4x default.
+- `press` takes `port: 2` and `connected: 1`, which plugs in a second pad for two-player tests.
+- CD music check without sound: `audio_wav` with `tap: 1` saves the CD input; a slice of it must be found unchanged in
+  one of the track `.bin` files.
+
+## Beetle PSX reference
+
+`psx-beetle` (Beetle PSX standalone with the framework's hook patches) runs the same disc with the same JSON debug
+protocol. This port has its own patched copy in `analysis/oracle/beetle-psx-src` (gitignored):
+`libretro/beetle-psx-libretro` at 5759277b plus the framework's 7 `psxrecomp/docs/beetle_*.patch` hooks, applied in the
+order of `psxrecomp/docs/beetle-linux.md` (any other order fails). `psxrecomp/beetle-psx` is a junction to it. Remove
+that junction with `rmdir` before deleting the checkout around it, or the delete goes through it.
+
+```bash
+source ~/.local/share/retcomm/toolchains/cmake-clang-v1/latest/env.sh
+# once, in analysis/oracle/beetle-psx-src: the static archive comes out named .dll on mingw
+mingw32-make platform=mingw_x86_64 STATIC_LINKING=1 HAVE_LIGHTREC=0 -j16
+cp mednafen_psx_libretro.dll libmednafen_psx.a
+# the reference, from the repo root
+cmake -S psxrecomp/runtime -B psxrecomp/runtime/build-win-beetle -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DPSX_DEBUG_TOOLS=ON -DPSX_EXECUTION_PROFILE=ENHANCED -DBUILD_TESTING=OFF -DPSX_RECOMP_UI=OFF
+cmake --build psxrecomp/runtime/build-win-beetle --target psx-beetle
+psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.bin \
+  --disc "disc/Circuit Breakers (USA).cue" --port 4803
+```
+
+- Beetle picks its BIOS by filename: copy SCPH-1001 as `analysis/oracle/bios/scph5501.bin`, or it boots OpenBIOS without
+  a message.
+- Without a window: `SDL_VIDEODRIVER=dummy` and `SDL_RENDER_DRIVER=software`, plus the mute and pad variables above.
+- It reports its frame in `ping`, runs at real-time pace and ignores `quit`, so stop the process you started. Only audio
+  tap 0 works. Two pads are always connected.
+- Pass absolute paths when another program launches it.
 
 ## Layout
 
