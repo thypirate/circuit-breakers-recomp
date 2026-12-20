@@ -44,12 +44,18 @@ static void cells_edges(struct CPUState* cpu, uint32_t a) { /* 0x32738 ori s4,ze
  * longer fit are the far ones at the sides. Cells already drawn are never read again, so use their places once more.
  * A batch of up to six new cells is written in one go, so a batch that starts near the end may run past 300, as in the
  * original. */
+int cb_cells_room(struct CPUState* cpu, uint32_t queued, uint32_t drawn) {
+    if (cb_distance_active()) return cb_cells_more(cpu, queued);
+    return margin() ? queued < 1000u && queued - drawn < 288u : queued < 300u;
+}
 static void cells_more(struct CPUState* cpu, uint32_t a) { /* 0x330B0: $v0 = is there room, $a0 = cells queued */
     (void)a;
-    const uint32_t queued = cpu->gpr[4], live = queued - psx_mod_read_word(cpu->gpr[17] + 24u);
-    if (cb_distance_active()) { cpu->gpr[2] = (uint32_t)cb_cells_more(cpu, queued); return; }
-    if (!margin()) return;
-    cpu->gpr[2] = queued < 1000u && live < 288u;
+    const uint32_t queued = cpu->gpr[4], drawn = psx_mod_read_word(cpu->gpr[17] + 24u), all = drawn ? 0 : cb_course_cells(cpu);
+    if (all) { /* nothing is left for the game's loop */
+        psx_mod_write_word(cpu->gpr[17] + 24u, all - 1u);
+        psx_mod_write_word(cpu->gpr[17] + 28u, all);
+    }
+    cpu->gpr[2] = !all && cb_cells_room(cpu, queued, drawn);
 }
 static void cells_write(struct CPUState* cpu, uint32_t a) { /* 0x330D0: $v0 = offset of the first new cell */
     (void)a;

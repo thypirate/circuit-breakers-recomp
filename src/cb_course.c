@@ -4,6 +4,7 @@
  * 0x1B2A0 for pieces of 75 or more points and 0x1C39C for far ones) took a third of the host's time. This is the same
  * work in C: light and project every point with the GTE code of the framework, leave out faces that point away, write
  * the same packets and link them at the same places. PGXP's exact points go along with the packets.
+ * The choice of the pieces, cell by cell, is done here too, with the game's tests in the game's order.
  * Only while the CPU time scale is open (60 fps or a longer view): without those the game's own code and its timing
  * stay. 0 from the filter runs the original.
  *
@@ -30,6 +31,8 @@ void psx_hle_gte_execute(struct CPUState* cpu, uint32_t command);
 #define SCRATCH 0x1F800000u   /* the piece's place: three halfwords */
 #define SCRATCH_POINTS 0x1F800080u
 #define G_PACKET 0xA6984u
+#define G_PIECES 0xA7038u     /* address of the pieces, 88 bytes each */
+#define G_LAYER 0xA6ED8u      /* cells in a layer */
 #define G_DEPTH 0xA7224u      /* the piece's own depth / 4 */
 #define G_FADE 0xA6A54u       /* depth / 4 where the fade starts */
 #define G_FAR 0xA6FD4u        /* depth / 4 where the far drawing starts */
@@ -44,17 +47,41 @@ void psx_hle_gte_execute(struct CPUState* cpu, uint32_t command);
 #define G_START_Y 0xA7308u
 #define G_GRID 0xA6C48u       /* address of the grid's size: columns, rows, layers */
 #define POINTS 256u
+#define CELLS 2048u
 #define RTPS 0x180001u
 #define RTPT 0x280030u
 #define NCCS 0x108041Bu
 #define NCDS 0xE80413u
 
 #ifndef PUT /* the check build keeps the writes apart */
-#define PUT(a, v) psx_mod_write_word(a, v)
-#define PUT_TEXTURE(a, v, k) psx_mod_write_word(a, v)
-#define PUT_TAG(p, e, len) (psx_mod_write_word(p, psx_mod_read_word(e) | (len) << 24), psx_mod_write_word(e, p))
+#define PUT(a, v) put(a, v)
+#define PUT_TEXTURE(a, v, k) put(a, v)
+#define PUT_TAG(p, e, len) put_link(p, e, len)
 #define PUBLISH(at, exact, n) (void)pgxp_native_publish_words(at, exact, n)
-#define DONE(p) (psx_mod_write_word(G_PACKET, p), 1)
+#define DONE(p) (send(), psx_mod_write_word(G_PACKET, p), 1)
+
+/* The packets of a piece go to the draw buffer in blocks. Word by word took a tenth of the host's time. */
+static uint32_t s_block[1024], s_block_at, s_block_words;
+static void put_block(uint32_t a, const uint32_t* v, uint32_t n) {
+    if (psx_mod_write_gpu_draw_memory(a, v, n * 4u)) return;
+    for (uint32_t i = 0; i < n; i++) psx_mod_write_word(a + i * 4u, v[i]); /* the game's own buffer */
+}
+static void send(void) {
+    if (s_block_words) put_block(s_block_at, s_block, s_block_words);
+    s_block_words = 0;
+}
+/* Words come in order. The first word of a packet, its link, comes last: put_link() fills the place kept for it. */
+static void put(uint32_t a, uint32_t v) {
+    if (!s_block_words) s_block_at = a - 4u, s_block_words = 1;
+    const uint32_t i = (a - s_block_at) / 4u;
+    s_block[i] = v;
+    s_block_words = i + 1u;
+}
+static void put_link(uint32_t p, uint32_t e, uint32_t len) {
+    s_block[(p - s_block_at) / 4u] = psx_mod_read_word(e) | len << 24;
+    put_block(e, &p, 1);
+    if (s_block_words > 1024u - 16u) send();
+}
 #endif
 
 static int s_on = 1;
@@ -87,15 +114,14 @@ static int64_t area(uint32_t a, uint32_t b, uint32_t c) {
 static void keep(const struct CPUState* cpu, uint32_t i, uint32_t reg, uint32_t ripple, uint32_t time) {
     uint32_t at = SCRATCH_POINTS + i * 4u;
     s_xy[i] = cpu->gte_data[reg];
-    psx_mod_write_word(at, s_xy[i]);
+    if (ripple) psx_mod_write_word(at, s_xy[i]);
     pgxp_store_gte_reg(at, (uint8_t)reg);
     if (ripple) { cb_ripple(at, time); s_xy[i] = psx_mod_read_word(at); }
     if (!pgxp_native_capture_words(&at, &s_xy[i], &s_exact[i], 1)) s_exact[i].word.valid = 0;
     s_exact[i].word.flags &= (uint16_t)~PGXP_F_PLACED; /* the pixel agrees, so it is an ordinary point */
 }
-static void points(struct CPUState* cpu, uint32_t mesh, uint32_t n, uint32_t turn, int far) {
+static void points(struct CPUState* cpu, uint32_t mesh, uint32_t n, uint32_t turn, int far, uint32_t px, uint32_t py, uint32_t pz) {
     static const uint32_t LIGHT[4] = {64u, 120u, 152u, 184u}; /* the light's direction, turned the other way round */
-    const uint32_t px = psx_mod_read_half(SCRATCH), py = psx_mod_read_half(SCRATCH + 2u), pz = psx_mod_read_half(SCRATCH + 4u);
     const uint32_t light = (w32(G_CAMERA) & 0x1FFFFFu) + LIGHT[turn], water = w32(G_WATER) == 2u;
     const uint32_t time = water ? (w32(G_CLOCK) << 2) + cb_smooth_ripple() : 0;
     uint32_t* d = cpu->gte_data;
@@ -128,23 +154,22 @@ static void points(struct CPUState* cpu, uint32_t mesh, uint32_t n, uint32_t tur
         i += batch;
     }
 }
-static int piece(struct CPUState* cpu, uint32_t address) {
-    (void)address;
-    const uint32_t at = cpu->gpr[4] & 0x1FFFFFFFu, ot = cpu->gpr[5], turn = cpu->gpr[6];
-    if (!s_on || psx_mod_guest_cycle_scale() <= 1u || at > 0x1FFF00u || turn > 3u) return 0;
+/* Draws one piece at a place seen from the camera. 0: one for the game's own code. */
+static int draw(struct CPUState* cpu, uint32_t at, uint32_t ot, uint32_t turn, uint32_t px, uint32_t py, uint32_t pz) {
+    if (at > 0x1FFF00u || turn > 3u) return 0;
     s_ram = memory_get_ram_ptr();
     const uint32_t mesh = w32(at + 84u) & 0x1FFFFFFFu;
     if (w32(G_SPECIAL) == 1u || mesh > 0x1F0000u) return 0;
     const uint32_t n = w32(mesh);
     if (n > POINTS) return 0;
-    cpu->gte_data[0] = psx_mod_read_word(SCRATCH);
-    cpu->gte_data[1] = psx_mod_read_word(SCRATCH + 4u);
+    cpu->gte_data[0] = px | py << 16;
+    cpu->gte_data[1] = pz;
     psx_hle_gte_execute(cpu, RTPS);
     const int32_t depth = (int32_t)cpu->gte_data[19] >> 2;
     const int far = (int32_t)w32(G_FAR) < depth;
-    PUT(G_DEPTH, (uint32_t)depth);
+    psx_mod_write_word(G_DEPTH, (uint32_t)depth);
     if (!far && n >= 112u) return 1; /* the original draws nothing then */
-    points(cpu, mesh, n, turn, far);
+    points(cpu, mesh, n, turn, far, px, py, pz);
 
     const int mirrored = turn == 1u || turn == 2u;
     int small = depth >= 401; /* the small texture */
@@ -205,6 +230,103 @@ static int piece(struct CPUState* cpu, uint32_t address) {
         p = o;
     }
     return DONE(p);
+}
+
+static int piece(struct CPUState* cpu, uint32_t address) {
+    (void)address;
+    if (!s_on || psx_mod_guest_cycle_scale() <= 1u) return 0;
+    return draw(cpu, cpu->gpr[4] & 0x1FFFFFFFu, cpu->gpr[5], cpu->gpr[6], psx_mod_read_half(SCRATCH), psx_mod_read_half(SCRATCH + 2u),
+                psx_mod_read_half(SCRATCH + 4u));
+}
+
+/* A cell: its place seen from the camera, its column, row x columns and layer x columns x rows, its address in the grid. */
+typedef struct { int16_t x, y, z; int32_t column, row, layer; uint32_t at; } Cell;
+static Cell s_cell[CELLS + 8u];
+
+static void point(struct CPUState* cpu, uint32_t i, int32_t x, int32_t y, int32_t z) {
+    cpu->gte_data[i * 2u] = (uint16_t)x | (uint32_t)(uint16_t)y << 16;
+    cpu->gte_data[i * 2u + 1u] = (uint16_t)z;
+}
+static int32_t sx(const struct CPUState* cpu, uint32_t i) { return (int16_t)cpu->gte_data[12u + i]; }
+static int32_t sy(const struct CPUState* cpu, uint32_t i) { return (int16_t)(cpu->gte_data[12u + i] >> 16); }
+static int32_t least(int32_t a, int32_t b) { return a < b ? a : b; }
+static int32_t most(int32_t a, int32_t b) { return a > b ? a : b; }
+
+/* The game's test, 0x32CFC to 0x33068: can the box of this cell be on the screen? An empty one is tested by its middle. The
+ * two corners of the box that matter for its height depend on the camera's direction (dx, dz). */
+static int visible(struct CPUState* cpu, const Cell* c, int empty, int32_t dx, int32_t dz, int32_t high) {
+    const int32_t limit = (int32_t)cpu->gpr[19], left = (int32_t)cpu->gpr[23], right = (int32_t)cpu->gpr[30];
+    const int32_t top = (int32_t)cpu->gpr[22], bottom = (int32_t)cpu->gpr[20], x = c->x, y = c->y, z = c->z;
+    point(cpu, 0, empty ? x : x + dx, empty ? y : y + high, empty ? z : z + dz);
+    psx_hle_gte_execute(cpu, RTPS);
+    const int32_t depth = (int32_t)cpu->gte_data[19] >> 2;
+    if (limit < depth || !depth) return 0;
+    if (empty) {
+        const int32_t more = depth < 416 ? (448 - depth) >> 1 : 0, mx = sx(cpu, 2), my = sy(cpu, 2);
+        return mx <= right + more && mx >= left - more && my <= bottom + more && my >= top - more;
+    }
+    point(cpu, 1, x - 256, y + high, z - 256);
+    point(cpu, 2, x - 256, y + high, z + 256);
+    psx_hle_gte_execute(cpu, RTPT);
+    const int32_t y0 = sy(cpu, 0), xa = sx(cpu, 1), xb = sx(cpu, 2);
+    point(cpu, 0, x + 256, y + high, z - 256);
+    point(cpu, 1, x + 256, y + high, z + 256);
+    point(cpu, 2, x + dx, y - 256, z + dz);
+    psx_hle_gte_execute(cpu, RTPT);
+    const int32_t xc = sx(cpu, 0), xd = sx(cpu, 1), y1 = sy(cpu, 2);
+    if (least(least(xa, xb), least(xc, xd)) > right || most(most(xa, xb), most(xc, xd)) < left) return 0;
+    point(cpu, 0, x - dx, y - 256, z - dz);
+    point(cpu, 1, x - dx, y + high, z - dz);
+    psx_hle_gte_execute(cpu, RTPT);
+    const int32_t y2 = sy(cpu, 0), y3 = sy(cpu, 1);
+    return least(least(y0, y1), y2) <= bottom && most(y2, y3) >= top - 12;
+}
+
+/* From 0x330B0, when the first cell is drawn and its neighbours come next: draws all other cells. Returns the number of
+ * cells with the first, or 0: the game's own loop goes on. The loop's registers hold the limits ($s3 depth, $s4 $s6 $s7 $fp
+ * edges). */
+uint32_t cb_course_cells(struct CPUState* cpu) {
+    if (!s_on || psx_mod_guest_cycle_scale() <= 1u || cpu->gpr[17] != SCRATCH) return 0;
+    s_ram = memory_get_ram_ptr();
+    const uint32_t grid = w32(G_GRID), mark = psx_mod_read_byte(SCRATCH + 40u), ot = psx_mod_read_word(cpu->gpr[29] + 64u);
+    const int32_t columns = (int32_t)w32(grid), in_layer = (int32_t)w32(G_LAYER), all = (int32_t)w32(grid + 8u) * in_layer;
+    const int32_t dx = (int32_t)psx_mod_read_word(SCRATCH + 16u), dz = (int32_t)psx_mod_read_word(SCRATCH + 20u);
+    const int32_t high = (int32_t)psx_mod_read_word(SCRATCH + 104u);
+    const uint32_t pieces = w32(G_PIECES);
+    uint32_t n = 1;
+    if (w32(G_SPECIAL) == 1u) return 0;
+    for (uint32_t i = 0; i < 3u; i++) ((int16_t*)&s_cell[0].x)[i] = (int16_t)psx_mod_read_half(SCRATCH + i * 2u);
+    s_cell[0].column = (int16_t)psx_mod_read_half(SCRATCH + 8u);
+    s_cell[0].row = (int16_t)psx_mod_read_half(SCRATCH + 10u);
+    s_cell[0].layer = (int16_t)psx_mod_read_half(SCRATCH + 12u);
+    s_cell[0].at = cpu->gpr[18] & 0x1FFFFFu;
+    for (uint32_t i = 0; i < n; i++) {
+        const Cell c = s_cell[i];
+        if (i) {
+            const uint32_t k = s_ram[c.at];
+            if (!visible(cpu, &c, k == 255u, dx, dz, high)) continue;
+            const uint32_t at = pieces + k * 88u, turn = s_ram[c.at + 1u];
+            if (k != 255u && !draw(cpu, at & 0x1FFFFFFFu, ot, turn, (uint16_t)c.x, (uint16_t)c.y, (uint16_t)c.z)) {
+                psx_mod_write_half(SCRATCH, (uint16_t)c.x);
+                psx_mod_write_half(SCRATCH + 2u, (uint16_t)c.y);
+                psx_mod_write_half(SCRATCH + 4u, (uint16_t)c.z);
+                (void)psx_mod_call_guest(cpu, DRAW_PIECE, 0x330A4u, at, ot, turn, 0);
+            }
+        }
+        if (n > CELLS || !cb_cells_room(cpu, n, i)) continue;
+        const struct { int in; int32_t cells; int16_t x, y, z; int8_t column; int32_t row, layer; } NEXT[6] = {
+            {c.row - columns >= 0, -columns, 512, 0, 0, 0, -columns, 0}, {c.row + columns < in_layer, columns, -512, 0, 0, 0, columns, 0},
+            {c.column + 1 < columns, 1, 0, 0, -512, 1, 0, 0}, {c.column >= 1, -1, 0, 0, 512, -1, 0, 0},
+            {c.layer + in_layer < all, in_layer, 0, -512, 0, 0, 0, in_layer}, {c.layer - in_layer >= 0, -in_layer, 0, 512, 0, 0, 0, -in_layer}};
+        for (uint32_t k = 0; k < 6u; k++) {
+            const uint32_t at = c.at + (uint32_t)NEXT[k].cells * 4u;
+            if (!NEXT[k].in || s_ram[at + 2u] == mark) continue;
+            psx_mod_write_byte(at + 2u, (uint8_t)mark);
+            s_cell[n++] = (Cell){(int16_t)(c.x + NEXT[k].x), (int16_t)(c.y + NEXT[k].y), (int16_t)(c.z + NEXT[k].z),
+                                 c.column + NEXT[k].column, c.row + NEXT[k].row, c.layer + NEXT[k].layer, at};
+        }
+    }
+    return n;
 }
 
 /* 0x32B18: the first cell is chosen. On the scratchpad: its place seen from the camera (three halfwords: row, layer and

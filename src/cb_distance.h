@@ -12,6 +12,10 @@ int cb_cells_more(struct CPUState* cpu, uint32_t queued);      /* may another ba
 uint32_t cb_cells_place(uint32_t queued, uint32_t list);       /* offset of the next batch */
 uint32_t cb_cells_offset(uint32_t i);                          /* offset of cell i */
 uint32_t cb_distance_entry(uint32_t p);                        /* where a packet for entry p is linked in */
+/* cb_widescreen.c */
+int cb_cells_room(struct CPUState* cpu, uint32_t queued, uint32_t drawn); /* may the neighbours of this cell go into the list? */
+/* cb_course.c */
+uint32_t cb_course_cells(struct CPUState* cpu);                /* draws all cells after the first; their number, or 0 */
 /* cb_smooth.c */
 uint32_t cb_smooth_ripple(void);                               /* in-between pictures: added to the water's time */
 /* cb_geometry.c */
