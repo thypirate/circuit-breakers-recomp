@@ -74,6 +74,7 @@ psxrecomp_add_game_runtime(psx-runtime
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_geometry.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_distance.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_course.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_controls.c"
     # CODEGEN_SETUP_SOURCES — add with recomp-ui / wizard later
 )
 
