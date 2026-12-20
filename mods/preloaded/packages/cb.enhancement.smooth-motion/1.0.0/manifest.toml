@@ -3,7 +3,7 @@ id = "cb.enhancement.smooth-motion"
 version = "1.0.0"
 name = "Smooth Motion"
 author = "circuit-breakers-recomp"
-description = "Draws one in-between picture for every game picture in races (30 -> 60 fps) with the game's own drawing code: camera, cars, objects and effects move halfway. The game itself still runs at its original speed. CB_60FPS=1 (or 0) overrides the choice for a test run."
+description = "Draws one in-between picture for every game picture in races and the 3D menus (30 -> 60 fps) with the game's own drawing code: camera, cars, objects and effects move halfway. The game itself still runs at its original speed. CB_60FPS=1 (or 0) overrides the choice for a test run."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00697"
 [[feature]]
 id = "smooth-motion"
 name = "Smooth Motion"
-description = "In-between frames: races move at 60 fps while the game runs at its original 30 fps."
+description = "In-between frames: races and the 3D menus move at 60 fps while the game runs at its original 30 fps."
 group = "Video"
 default_enabled = true
 
