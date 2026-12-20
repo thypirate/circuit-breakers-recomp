@@ -129,6 +129,8 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
 - `generated/` (gitignored): recompiled game C, produced locally from the player's own disc. Never committed, never
   hand-edited.
 - `mods/preloaded/packages/`: option packages, one per feature; their code is in `src/`.
+- `assets/`: the app icon, drawn by `tools/icon/draw_icon.py` (Pillow, imagequant), and the README screenshot. Sources and
+  rules in `assets/ICON_SOURCE.md`.
 - `packaging/`, `scripts/`: the scaffold's packaging recipe. The build kit tooling comes from Porsche Challenge when the
   first release is near.
 - `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump
