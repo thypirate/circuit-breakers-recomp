@@ -70,6 +70,7 @@ psxrecomp_add_game_runtime(psx-runtime
     # Our own feature code, one file per package in mods/preloaded/packages/.
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_smooth.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_widescreen.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_weather.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_detail.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_geometry.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_distance.c"

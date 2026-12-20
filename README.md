@@ -21,8 +21,8 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 - **Smooth 60 fps**: races, the car room, course select and the tunnel draw one in-between picture for every picture of
   the original. The game itself still runs at its original speed. On by default; "Original 30 fps" is on the launcher's
   Mods page. The pause menu and the result page stay at 30: the game stands still behind them.
-- **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching. 16:9 by default; 4:3 and
-  "Fit to window" (up to 21:9) are on the launcher's Mods page. The intro and logo screens stay 4:3.
+- **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching; rain and snow fall there too.
+  16:9 by default; 4:3 and "Fit to window" (up to 21:9) are on the launcher's Mods page. The intro and logo screens stay 4:3.
 - **Full car models**: every car keeps its detailed model and separate wheels at any distance. The original switches to a
   simpler one further away; you can turn that back on.
   The turning cars in the room where you choose one get the full model too.

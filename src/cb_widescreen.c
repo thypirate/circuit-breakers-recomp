@@ -77,6 +77,12 @@ static void object_edges(struct CPUState* cpu, uint32_t a) {
     if (x < 0) cpu->gpr[3] = (uint32_t)(x + m < 0 ? x + m : 0);
     else if (x > 512) cpu->gpr[3] = (uint32_t)(x - m > 512 ? x - m : 512);
 }
+/* Glows around lamps (0x6861C) are left out when their middle is more than 127 pixels outside: $v0 = x + 127. */
+static void glow_edges(struct CPUState* cpu, uint32_t a) {
+    (void)a;
+    const int x = (int16_t)(cpu->gpr[2] - 127u), m = margin();
+    if (m && x >= -127 - m && x < 640 + m && (x < -127 || x >= 640)) cpu->gpr[2] = 0;
+}
 /* A car is drawn when its middle is at most 32 pixels outside the screen (0x200A0, $v0 = x + 32). The answer is also kept
  * in the car (offset 402), where the car's own logic reads it. So a car in the added sides is drawn, but its flag stays 0
  * as in the 4:3 view; the drawing code gets the true answer where it reads the flag. $s5 = car number. */
@@ -184,6 +190,7 @@ PSX_MOD_CONSTRUCTOR(cb_register_widescreen) {
     (void)psx_mod_register_instruction_plugin(ID, 0x33800u, 0x2862FF40u, object_edges);
     (void)psx_mod_register_instruction_plugin(ID, 0x33848u, 0x2862FFC0u, object_edges);
     (void)psx_mod_register_instruction_plugin(ID, 0x5F360u, 0x2862FE81u, object_edges);
+    (void)psx_mod_register_instruction_plugin(ID, 0x68B04u, 0x2C4202FFu, glow_edges);
     (void)psx_mod_register_instruction_plugin(ID, 0x47330u, 0x8FA20010u, full_width_quad);
     (void)psx_mod_register_instruction_plugin(ID, 0x4F0FCu, 0xA2000004u, black_cover);
     (void)psx_mod_register_instruction_plugin(ID, 0x4FAF0u, 0x02002021u, iris_ring);

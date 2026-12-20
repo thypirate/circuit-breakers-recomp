@@ -343,6 +343,7 @@ static int bob(struct CPUState* cpu, uint32_t address) {
         cpu->gpr[4] += (uint32_t)s_clock_part;
     return 0;
 }
+int cb_smooth_between(void) { return s_between; }
 /* Rippling courses: the register holds clock << 2 (1/256 turns) or clock << 6 (1/4096 turns). */
 uint32_t cb_smooth_ripple(void) { return s_between ? (uint32_t)(s_clock_part >> 6) : 0; }
 static void ripple_t0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[8] += (uint32_t)(s_clock_part >> 6); }

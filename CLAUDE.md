@@ -22,11 +22,12 @@ game code and config at the root, `psxrecomp/` as a submodule on the fork `thypi
 
 Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
 one-player race with CD music. Features so far: 60 fps in races and the 3D menus (`src/cb_smooth.c`), widescreen
-(`src/cb_widescreen.c`), full car models at any distance (`src/cb_detail.c`), steady geometry (PGXP;
-`src/cb_geometry.c`: the switch, and the underwater courses) and a longer view in races (`src/cb_distance.c`, with larger
-draw buffers and a second ordering table in added memory). `src/cb_course.c` draws the course pieces natively, for speed,
-with the same packets as the game. `src/cb_controls.c` presents gamepads as the analog pad the game knows (stick, triggers,
-vibration for players 2-4). Next steps: `plan.md` (local) and the newest entries in `scratchpad.md` (local).
+(`src/cb_widescreen.c`; `src/cb_weather.c`: rain and snow in the added sides), full car models at any distance
+(`src/cb_detail.c`), steady geometry (PGXP; `src/cb_geometry.c`: the switch, and the underwater courses) and a longer
+view in races (`src/cb_distance.c`, with larger draw buffers and a second ordering table in added memory).
+`src/cb_course.c` draws the course pieces natively, for speed, with the same packets as the game. `src/cb_controls.c`
+presents gamepads as the analog pad the game knows (stick, triggers, vibration for players 2-4). Next steps: `plan.md`
+(local) and the newest entries in `scratchpad.md` (local).
 
 ## Disc facts
 
