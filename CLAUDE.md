@@ -21,7 +21,7 @@ game code and config at the root, `psxrecomp/` as a submodule on the fork `thypi
 `feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
 Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
-one-player race with CD music. Features so far: 60 fps in races (`src/cb_smooth.c`), widescreen
+one-player race with CD music. Features so far: 60 fps in races and the 3D menus (`src/cb_smooth.c`), widescreen
 (`src/cb_widescreen.c`), full car models at any distance (`src/cb_detail.c`), steady geometry (PGXP;
 `src/cb_geometry.c`: the switch, and the underwater courses) and a longer view in races (`src/cb_distance.c`, with larger
 draw buffers and a second ordering table in added memory). `src/cb_course.c` draws the course pieces natively, for speed,
