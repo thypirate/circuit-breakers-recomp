@@ -194,7 +194,12 @@ static void trace(const uint8_t* m) { /* test aid: one line per pass of the game
     fputc('\n', s_trace_file);
     fflush(s_trace_file);
 }
-uint32_t cb_wide_gpu_scale(void); /* cb_widescreen.c */
+uint32_t cb_wide_gpu_scale(void);   /* cb_widescreen.c */
+uint32_t cb_detail_gpu_scale(void); /* cb_detail.c */
+static uint32_t plain_gpu_scale(void) { /* without in-between pictures */
+    const uint32_t w = cb_wide_gpu_scale(), d = cb_detail_gpu_scale();
+    return w > d ? w : d;
+}
 static int loop_top(struct CPUState* cpu, uint32_t address) {
     (void)cpu; (void)address;
     uint8_t* m = memory_get_ram_ptr();
@@ -222,7 +227,7 @@ static int loop_top(struct CPUState* cpu, uint32_t address) {
     memcpy(s_prev, m, RAM_BYTES);
     s_have_prev = s_on && driving(m);
     psx_mod_set_guest_cycle_scale_gate(s_have_prev);
-    psx_mod_set_gpu_time_scale(s_have_prev ? s_gpu_scale : cb_wide_gpu_scale());
+    psx_mod_set_gpu_time_scale(s_have_prev ? s_gpu_scale : plain_gpu_scale());
     return 0;
 }
 static void swap(struct CPUState* cpu, uint32_t address) {

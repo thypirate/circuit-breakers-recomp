@@ -22,6 +22,8 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
   its original speed. On by default; "Original 30 fps" is on the launcher's Mods page. Menus stay at 30.
 - **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching. 16:9 by default; 4:3 and
   "Fit to window" (up to 21:9) are on the launcher's Mods page. The intro and logo screens stay 4:3.
+- **Full car models**: every car keeps its detailed model and separate wheels at any distance. The original switches to a
+  simpler one further away; you can turn that back on.
 
 Planned: high resolution with steady geometry, view distance and remappable controls, set in the game's
 launcher. The cars, courses and handling stay as they were.

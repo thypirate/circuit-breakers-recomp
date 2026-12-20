@@ -42,7 +42,7 @@ mod_function_entry_funcs = ["0x0002998C", "0x00018C7C", "0x00029B54", "0x0002A55
 mod_instruction_sites = ["0x0001AB40", "0x0001BC24", "0x0001C848", "0x00021F94",
                          "0x00032738", "0x00032CD0", "0x000330B0", "0x000330D0", "0x00033414", "0x00033800",
                          "0x00033848", "0x00047330", "0x0004F0FC", "0x0004FAF0", "0x0005F360",
-                         "0x0001F6A0", "0x0001F8F4", "0x0001FE20", "0x000200A0", "0x000200DC"]
+                         "0x0001F6A0", "0x0001F8F4", "0x0001FE20", "0x000200A0", "0x000200DC", "0x0002021C"]
 
 [runtime]
 window_title = "CircuitBreakers Recompiled"
@@ -52,7 +52,7 @@ overlay_cache = true
 # Smooth Motion draws twice as often, which needs more CPU time than the console had. The plugin opens this gate only
 # while it draws in-between pictures: without it the timing is the original.
 [timing]
-guest_cycle_scale = 2
+guest_cycle_scale = 3
 guest_cycle_scale_gated = true
 guest_cycle_scale_batch = true
 
