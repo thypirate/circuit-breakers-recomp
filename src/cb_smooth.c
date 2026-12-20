@@ -33,6 +33,8 @@ uint8_t* memory_get_ram_ptr(void);
 #define SWAP_VSYNC_RA 0x18CE0u
 #define G_WAIT 0xA69BCu        /* swap wait in vblanks (2) */
 #define G_VBLANKS 0xA6698u     /* vblanks between the last two swaps: passes of the logic loop */
+#define G_PACKETS 0xA71FCu     /* start of the two draw buffers */
+#define PACKET_BYTES (2u * 142500u)
 #define G_PAGE 0xA6674u        /* u8: pause menu, result page ... 0 = driving */
 #define G_FRONT_END 0xA6B24u
 #define G_TUNNEL 0xA7318u
@@ -82,9 +84,11 @@ static int kept(uint32_t a) {
 }
 static void restore(void) {
     const uint8_t* m = memory_get_ram_ptr();
+    /* The second draw buffer reaches into the course range. It holds the picture being drawn: leave it alone. */
+    const uint32_t packets = rd32(m, G_PACKETS);
     for (size_t r = 0; r < sizeof RESTORE / sizeof RESTORE[0]; r++)
         for (uint32_t a = RESTORE[r].lo; a < RESTORE[r].hi; a += 4)
-            if (rd32(m, a) != rd32(s_cur, a) && !kept(a)) psx_mod_write_word(a, rd32(s_cur, a));
+            if (rd32(m, a) != rd32(s_cur, a) && a - packets >= PACKET_BYTES && !kept(a)) psx_mod_write_word(a, rd32(s_cur, a));
 }
 
 static int32_t mix(int32_t a, int32_t b) { return a + (int32_t)(((int64_t)b - a) / 2); }
@@ -190,6 +194,7 @@ static void trace(const uint8_t* m) { /* test aid: one line per pass of the game
     fputc('\n', s_trace_file);
     fflush(s_trace_file);
 }
+uint32_t cb_wide_gpu_scale(void); /* cb_widescreen.c */
 static int loop_top(struct CPUState* cpu, uint32_t address) {
     (void)cpu; (void)address;
     uint8_t* m = memory_get_ram_ptr();
@@ -217,7 +222,7 @@ static int loop_top(struct CPUState* cpu, uint32_t address) {
     memcpy(s_prev, m, RAM_BYTES);
     s_have_prev = s_on && driving(m);
     psx_mod_set_guest_cycle_scale_gate(s_have_prev);
-    psx_mod_set_gpu_time_scale(s_have_prev ? s_gpu_scale : 1u);
+    psx_mod_set_gpu_time_scale(s_have_prev ? s_gpu_scale : cb_wide_gpu_scale());
     return 0;
 }
 static void swap(struct CPUState* cpu, uint32_t address) {

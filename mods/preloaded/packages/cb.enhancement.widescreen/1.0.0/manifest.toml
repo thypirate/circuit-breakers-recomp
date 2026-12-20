@@ -1,0 +1,69 @@
+format_version = 5
+id = "cb.enhancement.widescreen"
+version = "1.0.0"
+name = "Widescreen"
+author = "circuit-breakers-recomp"
+description = "Wider races and menus, up to 21:9. The intro and logo screens stay 4:3. CB_WIDESCREEN=16:9, 21:9, 4:3 or fit overrides the option for a test run; CB_SIDE_FILL=black, mirror, stretch or repeat overrides the side bars."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+description = "Shows more at the sides in races, battles and the 3D menus. The intro and logo screens stay 4:3."
+group = "Video"
+default_enabled = true
+
+# Values are W_H, or "fit": start at 16:9 and follow the window from 4:3 up to 21:9. The plugin caps any request at 21:9.
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Aspect ratio"
+description = "Choose 4:3 or 16:9, or fit the window up to 21:9."
+group = "Video"
+type = "choice"
+default = "16_9"
+
+[[option.choice]]
+value = "4_3"
+label = "4:3 (original)"
+
+[[option.choice]]
+value = "16_9"
+label = "16:9 (default)"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to window (up to 21:9)"
+
+[[option]]
+feature = "widescreen"
+id = "side_fill"
+label = "Side bars on 4:3 screens"
+description = "What fills the bars beside the intro and logo screens: black as on the PS1, or a dimmed copy of the picture's edges."
+group = "Video"
+type = "choice"
+default = "black"
+
+[[option.choice]]
+value = "black"
+label = "Black (original)"
+
+[[option.choice]]
+value = "mirror"
+label = "Mirror"
+
+[[option.choice]]
+value = "stretch"
+label = "Stretch edges"
+
+[[option.choice]]
+value = "repeat"
+label = "Repeat"
+
+[[plugin]]
+feature = "widescreen"
+id = "cb.widescreen"
