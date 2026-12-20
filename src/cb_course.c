@@ -13,7 +13,9 @@
  *
  * Which pieces are drawn: the game spreads from the camera's own cell of the course grid to its neighbours (0x325AC). It
  * checks the neighbours against the grid, but not the first cell. With the camera above the top layer it read behind the
- * grid, drew rubbish with it, and wrote over its own code. Here the first cell is the nearest one inside the grid. */
+ * grid, drew rubbish with it, and wrote over its own code. Here the first cell is the nearest one inside the grid.
+ * Wheels, car bodies and shadows look up cells too, and reach below the bottom layer or above the top one now and then.
+ * What lies there in memory can look like a piece of the course. Here a cell outside the grid is an empty one. */
 #include <stdlib.h>
 #include <string.h>
 
@@ -42,6 +44,7 @@ void psx_hle_gte_execute(struct CPUState* cpu, uint32_t command);
 #define G_CAMERA_Z 0xA66A0u
 #define G_START_X 0xA7020u    /* added to the camera's place: the grid's corner */
 #define G_START_Y 0xA7308u
+#define G_CELLS 0xA66D0u      /* address of the grid, 4 bytes a cell: piece, turn, mark */
 #define G_GRID 0xA6C48u       /* address of the grid's size: columns, rows, layers */
 #define POINTS 256u
 #define RTPS 0x180001u
@@ -227,9 +230,27 @@ static void first_cell(struct CPUState* cpu, uint32_t address) {
     }
 }
 
+/* The branches that leave out an empty cell: the register with the cell's address and the one with its piece, 0 = none. */
+static const struct { uint32_t at, word; uint8_t cell, piece; } LOOKUPS[] = {
+    {0x3DD58u, 0x1240001Eu, 7, 18}, {0x3DE30u, 0x10400022u, 7, 2}, {0x3DF18u, 0x10400025u, 7, 2}, /* car body: its layer, below, above */
+    {0x40380u, 0x12E00250u, 4, 23}, {0x411E4u, 0x12E0024Cu, 4, 23},                               /* wheels and corners */
+    {0x41FC4u, 0x12C0029Fu, 4, 22}, {0x42EF0u, 0x12C0029Fu, 4, 22},
+    {0x2163Cu, 0x10800032u, 7, 4}, {0x3AD68u, 0x10800015u, 7, 4}, {0x3AF48u, 0x10800016u, 7, 4}}; /* height of the ground */
+static void lookup(struct CPUState* cpu, uint32_t address) {
+    const uint32_t grid = psx_mod_read_word(G_GRID);
+    const uint32_t cells = psx_mod_read_word(grid) * psx_mod_read_word(grid + 4u) * psx_mod_read_word(grid + 8u);
+    for (size_t i = 0; i < sizeof LOOKUPS / sizeof LOOKUPS[0]; i++) {
+        if (LOOKUPS[i].at != (address & 0x1FFFFFFFu)) continue;
+        if ((cpu->gpr[LOOKUPS[i].cell] - psx_mod_read_word(G_CELLS)) / 4u >= cells) cpu->gpr[LOOKUPS[i].piece] = 0;
+        return;
+    }
+}
+
 PSX_MOD_CONSTRUCTOR(cb_register_course) {
     const char* e = getenv("CB_COURSE"); /* test aid: 0 = the game's own drawing */
     if (e && *e) s_on = *e != '0';
     (void)psx_mod_register_function_filter_plugin(ID, DRAW_PIECE, piece);
     (void)psx_mod_register_instruction_plugin(ID, 0x32B18u, 0x9382032Cu, first_cell);
+    for (size_t i = 0; i < sizeof LOOKUPS / sizeof LOOKUPS[0]; i++)
+        (void)psx_mod_register_instruction_plugin(ID, LOOKUPS[i].at, LOOKUPS[i].word, lookup);
 }
