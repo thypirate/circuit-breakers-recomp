@@ -47,6 +47,8 @@ endif()
 
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
+    # PGXP build flavour: keeps the exact projection of a vertex through stores, reloads and copies.
+    PGXP
     # ENABLE_NETPLAY_IF_PRESENT
     # NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
     # ENABLE_SETUP_WIZARD
@@ -66,6 +68,7 @@ psxrecomp_add_game_runtime(psx-runtime
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_smooth.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_widescreen.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_detail.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_geometry.c"
     # CODEGEN_SETUP_SOURCES — add with recomp-ui / wizard later
 )
 
