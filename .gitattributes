@@ -1,0 +1,5 @@
+# Shell scripts and git hooks keep LF line endings in every checkout (the test-build worktree too); the
+# Windows kit script keeps CRLF (cmd.exe misreads labels in LF-only batch files), also in git archive.
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.cmd text eol=crlf

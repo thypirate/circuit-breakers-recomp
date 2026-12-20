@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Circuit Breakers
+Exec=CircuitBreakers_Recompiled
+Icon=circuitbreakers
+Categories=Game;
+Terminal=false

@@ -1,0 +1,137 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+An investigation and static-recompilation project for **Circuit Breakers (USA), SLUS-00697** (one disc, 1998, Supersonic
+Software), built on the [PSXRecomp](https://github.com/mstan/psxrecomp) framework (PolyForm Noncommercial 1.0.0). Two
+goals, in order:
+
+1. **Understand** how the shipped game works (main loop, race pacing, split screen, rendering, CD music) from the
+   original bytes. Findings go to `scratchpad.md` with addresses and evidence.
+2. **Reproduce and test**: recompile it with PSXRecomp, check the native build against the Beetle PSX reference
+   (`psx-beetle`) running the same disc, then add modern features that keep the game's feel (60 fps first: it is a
+   racing game).
+
+It uses another engine than the Syphon Filter ports (`thypirate/syphon-filter-1-recomp`, `-2-recomp`, `-3-recomp`) and
+Porsche Challenge (`thypirate/porsche-challenge-recomp`). Their framework work, build recipe, launcher and release
+process carry over; their hook sites, byte patterns and addresses do not. The layout is PSXRecomp's New Project Layout:
+game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
+`feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
+
+Status (2026-12-20): disc checked, project skeleton set up. **Nothing has been built or booted yet**, so the build
+recipe below is the Porsche Challenge one with this project's names, not yet proven here. Next steps: `plan.md` (local)
+and the newest entries in `scratchpad.md` (local).
+
+## Disc facts
+
+- Nine tracks, one `.bin` each: track 1 is data (MODE2/2352), tracks 2-9 are CD audio with the music. The `.cue` and
+  all nine files must stay together.
+- The boot EXE `SLUS_006.97` is the whole game: not a loader, not packed. No code overlays are known; the first boot's
+  run report has to confirm that.
+- **The EXE is linked at KUSEG addresses** (load 0x00010000, entry 0x0008CDE8, no 0x80 prefix). Give tools and configs the
+  form they expect, and check a "no match" result with the other form.
+- Music: the game reads the disc's track list, then plays a whole CD audio track from its start with auto pause, and
+  waits for the drive's "data end" interrupt.
+- `psxrecomp_cli.py verify-disc` checks only track 1. A dump with missing music files passes, and the runtime then falls
+  back to the data track without music. Fix this before the first release.
+- The game's text mentions 1-4 players, battle mode, analog control, vibration and an add-on disc.
+
+## Windows build (primary)
+
+Native build with the retcomm `cmake-clang-v1` pack (llvm-mingw clang 22, UCRT; ships cmake, ninja, zlib, SDL3 and
+Python 3.12). Work in Git Bash and source the pack's `env.sh` first in every shell: Git Bash puts its own
+`/mingw64/bin` ahead of the toolchain, and a foreign `libstdc++`/`libc++` DLL makes tools exit non-zero with no
+output (`psxrecomp/docs/WINDOWS_TOOLCHAIN_TRAPS.md`). Use the pack's `python` (or `py -3`); a bare `python` or
+`python3` outside it is the Microsoft Store stub.
+
+```bash
+source ~/.local/share/retcomm/toolchains/cmake-clang-v1/latest/env.sh
+./psxrecomp/tools/ci/build_emitters.sh --build-dir build-win-recompiler
+export PSXRECOMP_GAME="$PWD/build-win-recompiler/psxrecomp-game.exe" PSXRECOMP_BIOS="$PWD/build-win-recompiler/psxrecomp-bios.exe"
+python psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . \
+  --disc "disc/Circuit Breakers (USA).cue" --bios bios/SCPH1001.BIN
+python psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-win --no-pgo
+build-win/CircuitBreakers_Recompiled.exe
+```
+
+- `--bios` on `generate` builds the retail BIOS backend, needed for the full LLE boot.
+- For a first build or after `generate`, use `rebuild`, not a bare `cmake --build`: only `rebuild` stages
+  `overlay_toolchain/`, without which every overlay gap stays interpreted.
+- Export `PSXRECOMP_GAME`/`PSXRECOMP_BIOS` so the CLI never picks stale emitters from another build folder.
+- CMake caches hold absolute paths: after moving the project, delete the build folders and rebuild.
+- Symlinks need admin on Windows, so `disc/` and `bios/` hold copies of the user's dump and BIOS.
+- Don't switch branches in a checkout while a build runs in it.
+
+## Test runs
+
+- Release builds open the debug TCP server only with `PSX_DEBUG_SERVER=1`. It takes one JSON command per
+  connection. Runtime flags: `--headless`, `--no-launcher`, `--bios`, `--disc`, `--debug-port`; there is no
+  `--help`, and an unknown flag launches the game. `PSX_BIOS_HLE=0` gives the full LLE BIOS boot.
+- **Ports: Circuit Breakers uses 4800-4899** (Porsche Challenge 4700-4799, SF1 4600-4699, SF2 4500-4599, SF3 43xx/44xx
+  on this PC). Give each agent or worktree its own port, and check that the listener is the process you started.
+- **Muted, controller-blocked test runs.** Set `SDL_AUDIO_DRIVER=dummy` and `SDL_AUDIODRIVER=dummy`, and block a
+  connected pad from feeding hidden runs: `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=0 SDL_XINPUT_ENABLED=0
+  SDL_JOYSTICK_RAWINPUT=0 SDL_JOYSTICK_HIDAPI=0 SDL_JOYSTICK_WGI=0 SDL_DIRECTINPUT_ENABLED=0
+  SDL_JOYSTICK_DIRECTINPUT=0 SDL_JOYSTICK_GAMEINPUT=0`.
+- At most two copies of the game at once. Only stop processes you started.
+- The run report (`psx_last_run_report.json` beside the exe) has `overlay_loader.disp_native` / `disp_interp`: the quick
+  measure of how much game code ran interpreted. `screenshot` captures native VRAM.
+
+## Layout
+
+- `disc/` (gitignored): the disc's `.cue` and nine `.bin` files, and the boot EXE the probe extracted.
+  `bios/SCPH1001.BIN` (gitignored).
+- `analysis/` (gitignored): files extracted from the disc, run reports, screenshots, local scripts. Never commit.
+- `game.toml`, `catalog_identity.json`, `disc_probe.json`, `.recomp.json`, `seeds/`, `symbols.toml`, `codegen_setup.*`,
+  `CMakeLists.txt`: title config, scaffold-generated; edit by hand as evidence comes in.
+- `generated/` (gitignored): recompiled game C, produced locally from the player's own disc. Never committed, never
+  hand-edited.
+- `mods/preloaded/packages/`: option packages, one per feature (none yet).
+- `packaging/`, `scripts/`: the scaffold's packaging recipe. The build kit tooling comes from Porsche Challenge when the
+  first release is near.
+- `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump
+  (`psxrecomp/tools/ci/record_pins.sh`).
+
+## Rules
+
+- **Never commit** disc images, the BIOS, files extracted or unpacked from the disc, runtime dumps, savestates,
+  `generated/`, `evidence/`, `analysis/`, build trees, zips, `scratchpad.md`, `plan.md`, `why.md` or
+  `SKILL-FEEDBACK.md`. Committed paths are repo-relative, never absolute.
+- **Framework rules apply** (`psxrecomp/CLAUDE.md`): faithful core over per-game hacks, no printf debugging or log
+  files (use the debug server), unknown is acceptable, guessing is not. `psxrecomp/AGENTS.md` (Beads, `F:/` paths)
+  is the upstream author's machine setup and does not apply here. Framework fixes go only to the fork
+  `thypirate/psxrecomp`, on their own branch with a PR into `feat/input-schedule`, never upstream, never as patch files
+  here.
+- **Evidence over inference.** A finding cites an address plus a debug-server observation or a disassembly
+  reference; mark each line O (observed) or I (inferred). Anything else is an open question.
+- **Same feel.** Features clean up or smooth what the game already shows. No new effects, no AI art or upscales, no
+  change to how the cars handle. No official art (logo, cover, box art) in the repo, README or kits; the app icon is
+  our own drawing.
+- **Branches and commits.** Every fix, feature or chore gets its own new branch from `main`. Commit only after the user
+  has tested and OK'd the change; push and open PRs only when asked (push the fork first when the submodule pointer
+  moved). Subjects `feat: …`, `fix: …`, `chore: …`; the body says why and gives the evidence. The repo's local git
+  config commits as "Ricardo Barros" with the GitHub noreply email. PRs are merged with merge commits; afterwards,
+  offer to delete the branch.
+- **Remote.** GitHub `thypirate/circuit-breakers-recomp`, private until the first release. Non-commercial use only:
+  players bring their own disc and BIOS. Releases are build kits only.
+
+## Conventions
+
+- `scratchpad.md` (local) is the running log: baseline facts, findings, decisions, open questions, and a "Session
+  handoff" at the end. `plan.md` (local) holds the phases and the next steps. Read both first; update both after every
+  change or decision.
+- **Agent skills.** Load `ps1-recomp` before PSXRecomp work. It is a copy from `thypirate/psx-recomp-skills` in
+  `.claude/skills/` and `.agents/skills/` (gitignored). Re-copy it after each skills release. A new worktree doesn't get
+  it from git, so copy it in too, and name it in every Codex brief. The `syphon-filter-engine` and
+  `porsche-challenge-engine` skills do not apply to this game.
+- **This port tests the general skill.** Where `ps1-recomp` is wrong or missing something, start a `scratchpad.md` entry
+  with `[skill:ps1]`, for the next skills harvest.
+- **Learn from the earlier ports** for framework, feature and release work: local clones
+  next to this one: `../_porsche-challenge-recomp` (closest example, newest release tooling),
+  `../_syphon-filter-1-recomp`, `../_syphon-filter-2-recomp` and
+  `../_syphon-filter-3-recomp/syphon-filter-3-recomp`. Port the approach, then find every hook site in this game from
+  its own code.
+- Bump a submodule deliberately, record why in `scratchpad.md`, and refresh `framework_pins.txt`.
+- Python that reads disc data runs with `-I`; extractor output goes in `analysis/`, never next to scripts.

@@ -1,0 +1,54 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "CircuitBreakers"
+id = "SLUS-00697"
+players = 4
+exe = "disc/SLUS_006.97"
+disc = "disc/Circuit Breakers (USA).cue"
+load_address = "0x00010000"
+entry_pc = "0x0008CDE8"
+text_size = "0x00096800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Circuit Breakers (USA) (Track 1).bin"
+cue_name = "Circuit Breakers (USA).cue"
+boot_exe = "SLUS_006.97"
+known_sizes = [67532976]
+known_md5 = [
+  "704a56d365b7cfcad9d243fce22c7066",
+]
+known_sha1 = [
+  "db887ebb0cd2e5b57bd9e9dcfd9bbe4cb7336fc5",
+]
+known_crc32 = [
+  "af52e80e",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "CircuitBreakers Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 9
+required_disc_fp = "557122595d9f1fa5a3c7a1c1ce4bb934062689e147ff0ed3bc0d975668bd3b66"
