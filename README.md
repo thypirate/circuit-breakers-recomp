@@ -78,6 +78,13 @@ the kit has the details, and the Linux and macOS steps.
 
 For two to four players, choose an input under Player 2, 3 and 4 in the launcher.
 
+# Report a bug
+
+Found a bug? [Open a bug report](https://github.com/thypirate/circuit-breakers-recomp/issues/new?template=bug_report.yml).
+The form asks for the kit version, your system, your settings and where in the game it happened. A screenshot, a
+short video or a save state helps most. If the game crashed or froze, also attach `psx_last_run_report.json` from
+the kit folder or its `build-release` folder (it holds folder paths, so replace your user name in it first).
+
 # Build from source
 
 For development. On Windows, in Git Bash, with the retcomm `cmake-clang-v1` toolchain pack:
