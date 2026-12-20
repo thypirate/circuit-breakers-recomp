@@ -18,8 +18,11 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 
 # Features
 
-None yet. The plan: 60 fps, widescreen, high resolution with steady geometry, view distance and remappable controls,
-set in the game's launcher. The cars, courses and handling stay as they were.
+- **Smooth 60 fps**: races draw one in-between picture for every picture of the original. The game itself still runs at
+  its original speed. On by default; "Original 30 fps" is on the launcher's Mods page. Menus stay at 30.
+
+Planned: widescreen, high resolution with steady geometry, view distance and remappable controls, set in the game's
+launcher. The cars, courses and handling stay as they were.
 
 |           |                              |
 | --------- | ---------------------------- |
@@ -74,6 +77,7 @@ circuit-breakers-recomp/
 ├── symbols.toml, psx_symbols.h    names of identified game routines and addresses
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
+├── src/                           feature code, one file per package
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
 ├── assets/                        the app icon
 ├── packaging/                     release recipe and player instructions

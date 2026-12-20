@@ -21,7 +21,7 @@ game code and config at the root, `psxrecomp/` as a submodule on the fork `thypi
 `feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
 Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
-one-player race with CD music. No features yet. Next steps: `plan.md` (local) and the newest entries in `scratchpad.md`
+one-player race with CD music. First feature: 60 fps in races (`src/cb_smooth.c`). Next steps: `plan.md` (local) and the newest entries in `scratchpad.md`
 (local).
 
 ## Disc facts
@@ -122,7 +122,7 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   `CMakeLists.txt`: title config, scaffold-generated; edit by hand as evidence comes in.
 - `generated/` (gitignored): recompiled game C, produced locally from the player's own disc. Never committed, never
   hand-edited.
-- `mods/preloaded/packages/`: option packages, one per feature (none yet).
+- `mods/preloaded/packages/`: option packages, one per feature; their code is in `src/`.
 - `packaging/`, `scripts/`: the scaffold's packaging recipe. The build kit tooling comes from Porsche Challenge when the
   first release is near.
 - `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump

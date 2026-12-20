@@ -1,0 +1,39 @@
+format_version = 5
+id = "cb.enhancement.smooth-motion"
+version = "1.0.0"
+name = "Smooth Motion"
+author = "circuit-breakers-recomp"
+description = "Draws one in-between picture for every game picture in races (30 -> 60 fps) with the game's own drawing code: camera, cars, objects and effects move halfway. The game itself still runs at its original speed. CB_60FPS=1 (or 0) overrides the choice for a test run."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "smooth-motion"
+name = "Smooth Motion"
+description = "In-between frames: races move at 60 fps while the game runs at its original 30 fps."
+group = "Video"
+default_enabled = true
+
+[[option]]
+feature = "smooth-motion"
+id = "frame_rate"
+label = "Frame rate"
+description = "Original shows the PS1's 30 fps. Smooth 60 fps draws an in-between picture for each game picture."
+group = "Video"
+type = "choice"
+default = "smooth"
+
+[[option.choice]]
+value = "original"
+label = "Original 30 fps"
+
+[[option.choice]]
+value = "smooth"
+label = "Smooth 60 fps (default)"
+
+[[plugin]]
+feature = "smooth-motion"
+id = "cb.smooth"
