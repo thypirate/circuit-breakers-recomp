@@ -11,6 +11,9 @@ load_address = "0x00010000"
 entry_pc = "0x0008CDE8"
 text_size = "0x00096800"
 stack_base = "0x801FFFF0"
+# Track layout of the original disc. The digests below cover only the data track, so without this list a dump with
+# missing music files would pass and the game would run without music.
+required_disc_fps = ["557122595d9f1fa5a3c7a1c1ce4bb934062689e147ff0ed3bc0d975668bd3b66"]
 
 # Digests are for data Track 01 (first BINARY FILE / TRACK 01).
 [prepare_disc]
