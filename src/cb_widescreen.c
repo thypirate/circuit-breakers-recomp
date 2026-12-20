@@ -3,7 +3,7 @@
  * The framework shows more to the left and right of the original picture. The game itself leaves out, or never covers,
  * what it knows is outside its 512 x 240 screen, so this plugin moves those edges out by the same margin:
  *   - the course: cells outside the screen are not drawn, and the list of cells to draw is short;
- *   - movable objects, lamps and flares;
+ *   - cars, movable objects, lamps and flares;
  *   - fades, the pause dimming, wipes, the black cover between scenes and the iris.
  * All of these are drawing only: no hook here touches the cars, the camera or the rules. The HUD and all texts keep
  * their places in the 4:3 middle. At 4:3 the margin is 0 and every hook leaves the original values. */
@@ -73,6 +73,24 @@ static void object_edges(struct CPUState* cpu, uint32_t a) {
     if (x < 0) cpu->gpr[3] = (uint32_t)(x + m < 0 ? x + m : 0);
     else if (x > 512) cpu->gpr[3] = (uint32_t)(x - m > 512 ? x - m : 512);
 }
+/* A car is drawn when its middle is at most 32 pixels outside the screen (0x200A0, $v0 = x + 32). The answer is also kept
+ * in the car (offset 402), where the car's own logic reads it. So a car in the added sides is drawn, but its flag stays 0
+ * as in the 4:3 view; the drawing code gets the true answer where it reads the flag. $s5 = car number. */
+static uint8_t s_side[32];
+static int s_beside; /* this car is in the added sides; it counts once the height test passed too (0x200DC) */
+static void car_edges(struct CPUState* cpu, uint32_t a) {
+    (void)a;
+    const int32_t x = (int16_t)cpu->gpr[2] - 32, m = margin();
+    s_beside = m && (x < -32 || x > 544) && x >= -32 - m && x <= 544 + m;
+    s_side[cpu->gpr[21] & 31u] = 0;
+    if (s_beside) cpu->gpr[2] = 32;
+}
+static void car_flag_write(struct CPUState* cpu, uint32_t a) {
+    (void)a;
+    s_side[cpu->gpr[21] & 31u] = (uint8_t)s_beside;
+    if (s_beside) cpu->gpr[2] = 0;
+}
+static void car_flag_read(struct CPUState* cpu, uint32_t a) { (void)a; if (margin() && s_side[cpu->gpr[21] & 31u]) cpu->gpr[2] = 1; }
 /* Fades, the pause dimming and the bars of a wipe are textured quads from x 0 to 512 (setXY4, 0x47330). */
 static void full_width_quad(struct CPUState* cpu, uint32_t a) {
     (void)a;
@@ -109,9 +127,11 @@ static void iris_ring(struct CPUState* cpu, uint32_t a) { /* 0x4FAF0: $a3 = x2 f
     psx_mod_write_word(sp + 28u, (uint32_t)(mid + (int)((float)((int32_t)psx_mod_read_word(sp + 28u) - mid) * k)));
     psx_mod_write_word(sp + 32u, (uint32_t)(128 + (int)((float)((int32_t)psx_mod_read_word(sp + 32u) - 128) * k)));
 }
-/* Test aid: the margin and the most cells drawn since the last "reset". */
+/* Test aid: the margin, the most cells drawn since the last "reset", and the cars now drawn in the added sides. */
 static int command(const char* args, char* reply, int cap) {
-    const int n = snprintf(reply, (size_t)cap, "{\"margin\":%d,\"cells_max\":%u}", margin(), s_cells_max);
+    uint32_t side = 0;
+    for (uint32_t i = 0; i < 32u; i++) side |= (uint32_t)(s_side[i] != 0) << i;
+    const int n = snprintf(reply, (size_t)cap, "{\"margin\":%d,\"cells_max\":%u,\"side_cars\":%u}", margin(), s_cells_max, side);
     if (args && !strcmp(args, "reset")) s_cells_max = 0;
     return n;
 }
@@ -163,4 +183,9 @@ PSX_MOD_CONSTRUCTOR(cb_register_widescreen) {
     (void)psx_mod_register_instruction_plugin(ID, 0x47330u, 0x8FA20010u, full_width_quad);
     (void)psx_mod_register_instruction_plugin(ID, 0x4F0FCu, 0xA2000004u, black_cover);
     (void)psx_mod_register_instruction_plugin(ID, 0x4FAF0u, 0x02002021u, iris_ring);
+    (void)psx_mod_register_instruction_plugin(ID, 0x200A0u, 0x2C420241u, car_edges);
+    (void)psx_mod_register_instruction_plugin(ID, 0x200DCu, 0xA6420192u, car_flag_write);
+    (void)psx_mod_register_instruction_plugin(ID, 0x1F6A0u, 0x10400069u, car_flag_read);
+    (void)psx_mod_register_instruction_plugin(ID, 0x1F8F4u, 0x104000D1u, car_flag_read);
+    (void)psx_mod_register_instruction_plugin(ID, 0x1FE20u, 0x10400033u, car_flag_read);
 }
