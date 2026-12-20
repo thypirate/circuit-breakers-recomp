@@ -29,16 +29,15 @@ static double ripple(double angle) {
     return (a + (b - a) * part) / 512.0;
 }
 /* sh v0,0(v1): the point at $v1 is about to get its new x. */
-static void before(struct CPUState* cpu, uint32_t a) {
-    (void)a;
-    const uint32_t p = cpu->gpr[3], word = psx_mod_read_word(p);
+static void before_at(uint32_t p) {
+    const uint32_t word = psx_mod_read_word(p);
     s_point.address = p;
     s_point.exact = s_on && pgxp_peek_precise_vertex_depth(p, word, (int16_t)word, (int16_t)(word >> 16), &s_point.x16,
                                                            &s_point.y16, &s_point.depth) && s_point.depth;
 }
+static void before(struct CPUState* cpu, uint32_t a) { (void)a; before_at(cpu->gpr[3]); }
 /* The instruction after it. The time is in $t0, or in $a1 at the third site. */
-static void after(struct CPUState* cpu, uint32_t time) {
-    const uint32_t p = cpu->gpr[3];
+static void after_at(uint32_t p, uint32_t time) {
     if (!s_point.exact || s_point.address != p) return;
     const double move = ripple(s_point.y16 / 65536.0 * 2.0 + (double)(int32_t)time);
     const int32_t x16 = s_point.x16 + (int32_t)(move * 65536.0);
@@ -46,8 +45,15 @@ static void after(struct CPUState* cpu, uint32_t time) {
     psx_mod_pgxp_place_vertex(p, psx_mod_read_word(p), x16, s_point.y16, (float)s_point.depth);
     s_point.exact = 0;
 }
-static void after_t0(struct CPUState* cpu, uint32_t a) { (void)a; after(cpu, cpu->gpr[8]); }
-static void after_a1(struct CPUState* cpu, uint32_t a) { (void)a; after(cpu, cpu->gpr[5]); }
+static void after_t0(struct CPUState* cpu, uint32_t a) { (void)a; after_at(cpu->gpr[3], cpu->gpr[8]); }
+static void after_a1(struct CPUState* cpu, uint32_t a) { (void)a; after_at(cpu->gpr[3], cpu->gpr[5]); }
+/* The whole step for one point, for cb_course.c. */
+void cb_ripple(uint32_t p, uint32_t time) {
+    const uint32_t word = psx_mod_read_word(p), angle = (uint32_t)((int32_t)word >> 16) * 2u + time;
+    before_at(p);
+    psx_mod_write_half(p, (uint16_t)(word + (uint32_t)((int16_t)psx_mod_read_half(SINE + (angle & 255u) * 2u) >> 9)));
+    after_at(p, time);
+}
 
 /* The game leaves out faces that point away by the sign of their whole-pixel area. At exact places that sign is wrong for
  * thin faces: far cars show dark inner faces, and wall tops have holes. Ask for the test on the exact places instead.

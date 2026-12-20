@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cb_distance.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -52,7 +53,7 @@ static char s_trace[512];
 static FILE* s_trace_file;
 static uint32_t s_pace[2][5];  /* [in-between][vblanks of the pass, 4 = more] */
 static uint32_t s_rand = 1;
-static uint32_t s_gpu_scale = 4; /* some pictures take the original three vblanks, so one vblank needs a faster GPU */
+static uint32_t s_gpu_scale = 64; /* some pictures take the original three vblanks, so one vblank needs a faster GPU */
 
 static uint32_t rd32(const uint8_t* m, uint32_t a) { uint32_t v; memcpy(&v, m + a, 4); return v; }
 static int32_t rds32(const uint8_t* m, uint32_t a) { return (int32_t)rd32(m, a); }
@@ -197,9 +198,10 @@ static void trace(const uint8_t* m) { /* test aid: one line per pass of the game
 uint32_t cb_wide_gpu_scale(void);   /* cb_widescreen.c */
 uint32_t cb_detail_gpu_scale(void); /* cb_detail.c */
 static uint32_t plain_gpu_scale(void) { /* without in-between pictures */
-    const uint32_t w = cb_wide_gpu_scale(), d = cb_detail_gpu_scale();
-    return w > d ? w : d;
+    const uint32_t w = cb_wide_gpu_scale(), d = cb_detail_gpu_scale(), v = cb_distance_gpu_scale(), m = w > d ? w : d;
+    return m > v ? m : v;
 }
+static uint32_t smooth_gpu_scale(void) { const uint32_t v = cb_distance_gpu_scale(); return s_gpu_scale > v ? s_gpu_scale : v; }
 static int loop_top(struct CPUState* cpu, uint32_t address) {
     (void)cpu; (void)address;
     uint8_t* m = memory_get_ram_ptr();
@@ -226,8 +228,8 @@ static int loop_top(struct CPUState* cpu, uint32_t address) {
     if (s_trace[0]) trace(m);
     memcpy(s_prev, m, RAM_BYTES);
     s_have_prev = s_on && driving(m);
-    psx_mod_set_guest_cycle_scale_gate(s_have_prev);
-    psx_mod_set_gpu_time_scale(s_have_prev ? s_gpu_scale : plain_gpu_scale());
+    psx_mod_set_guest_cycle_scale_gate(s_have_prev || cb_distance_active()); /* a longer view needs the time too */
+    psx_mod_set_gpu_time_scale(s_have_prev ? smooth_gpu_scale() : plain_gpu_scale());
     return 0;
 }
 static void swap(struct CPUState* cpu, uint32_t address) {
@@ -236,7 +238,7 @@ static void swap(struct CPUState* cpu, uint32_t address) {
     if (!s_between) s_armed = s_have_prev && driving(m) && rd32(m, G_WAIT) == 2u;
     s_short_wait = s_between || s_armed;
     /* The library's wait loops give up after a count of passes, which a faster CPU reaches before the vblank. */
-    if (s_short_wait) psx_mod_set_guest_cycle_scale_gate(0);
+    if (s_short_wait || cb_distance_active()) psx_mod_set_guest_cycle_scale_gate(0);
 }
 /* VSync(2) in the swap becomes VSync(0), the next vblank. The game's own variable stays 2, also in savestates. */
 static int vsync(struct CPUState* cpu, uint32_t address) {
@@ -275,6 +277,7 @@ static int bob(struct CPUState* cpu, uint32_t address) {
     return 0;
 }
 /* Rippling courses: the register holds clock << 2 (1/256 turns) or clock << 6 (1/4096 turns). */
+uint32_t cb_smooth_ripple(void) { return s_between ? (uint32_t)(s_clock_part >> 6) : 0; }
 static void ripple_t0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[8] += (uint32_t)(s_clock_part >> 6); }
 static void ripple_a1(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[5] += (uint32_t)(s_clock_part >> 6); }
 static void sway_s0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[16] += (uint32_t)(s_clock_part >> 2); }

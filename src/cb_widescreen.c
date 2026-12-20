@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cb_distance.h"
 #include "cpu_state.h"
 #include "gpu.h"
 #include "gpu_render.h"
@@ -46,18 +47,21 @@ static void cells_edges(struct CPUState* cpu, uint32_t a) { /* 0x32738 ori s4,ze
 static void cells_more(struct CPUState* cpu, uint32_t a) { /* 0x330B0: $v0 = is there room, $a0 = cells queued */
     (void)a;
     const uint32_t queued = cpu->gpr[4], live = queued - psx_mod_read_word(cpu->gpr[17] + 24u);
+    if (cb_distance_active()) { cpu->gpr[2] = (uint32_t)cb_cells_more(cpu, queued); return; }
     if (!margin()) return;
     cpu->gpr[2] = queued < 1000u && live < 288u;
 }
 static void cells_write(struct CPUState* cpu, uint32_t a) { /* 0x330D0: $v0 = offset of the first new cell */
     (void)a;
     const uint32_t queued = cpu->gpr[4], place = margin() ? queued % 300u : queued;
+    if (cb_distance_active()) { cpu->gpr[2] = cb_cells_place(queued, cpu->gpr[21]); return; }
     if (queued > 1000u) return;
     for (uint32_t i = 0; i < 6u; i++) s_slot[queued + i] = (uint16_t)(place + i);
     cpu->gpr[2] = place * 20u;
 }
 static void cells_read(struct CPUState* cpu, uint32_t a) { /* 0x32CD0: $v1 = number of the next cell */
     (void)a;
+    if (cb_distance_active()) { cpu->gpr[2] = cb_cells_offset(cpu->gpr[3]); return; }
     if (margin() && cpu->gpr[3] < 1024u) cpu->gpr[2] = s_slot[cpu->gpr[3]] * 20u;
 }
 static void cells_end(struct CPUState* cpu, uint32_t a) { /* 0x33414 lw v1,28(s1): cells queued */

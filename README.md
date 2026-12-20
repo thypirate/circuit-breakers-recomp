@@ -26,8 +26,10 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
   simpler one further away; you can turn that back on.
 - **Steady geometry**: roads, walls and cars no longer wobble, and textures stay straight instead of bending, also in the
   underwater courses. On by default; you can turn it off on the launcher's Mods page.
+- **View distance**: in races the course, cars and objects are drawn about twice as far before they fade into the sky. The
+  original distance stays available.
 
-Planned: view distance and remappable controls, set in the game's launcher. The cars, courses and handling stay as
+Planned: remappable controls, set in the game's launcher. The cars, courses and handling stay as
 they were.
 
 |           |                              |
