@@ -20,14 +20,21 @@ process carry over; their hook sites, byte patterns and addresses do not. The la
 game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
 `feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
-Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
-one-player race with CD music. Features so far: 60 fps in races and the 3D menus (`src/cb_smooth.c`), widescreen
-(`src/cb_widescreen.c`; `src/cb_weather.c`: rain and snow in the added sides), full car models at any distance
-(`src/cb_detail.c`), steady geometry (PGXP; `src/cb_geometry.c`: the switch, and the underwater courses) and a longer
-view in races (`src/cb_distance.c`, with larger draw buffers and a second ordering table in added memory).
-`src/cb_course.c` draws the course pieces natively, for speed, with the same packets as the game. `src/cb_controls.c`
-presents gamepads as the analog pad the game knows (stick, triggers, vibration for players 2-4). Next steps: `plan.md`
-(local) and the newest entries in `scratchpad.md` (local).
+Status (2026-12-20): playable on Windows. The user tested all courses (16 race and 16 battle, each also reversed) in a
+game built from the v0.1.0 Windows kit; the port also boots with OpenBIOS. `release.yml` ran without publishing: all
+three kits pass their checks. Nobody has played the Linux and macOS builds. v0.1.0 is not published yet. Features:
+
+| Source file | What it does |
+|---|---|
+| `src/cb_smooth.c` | 60 fps in races, battles and the 3D menus, drawn by the game's own code |
+| `src/cb_widescreen.c`, `src/cb_weather.c` | widescreen up to 21:9; rain and snow in the added sides |
+| `src/cb_detail.c` | full car models at any distance, also in the car room |
+| `src/cb_geometry.c` | steady geometry (PGXP): the switch, and the underwater courses |
+| `src/cb_distance.c` | longer view in races, with larger draw buffers and a second ordering table in added memory |
+| `src/cb_course.c` | draws the course pieces natively, with the game's packets, for speed; keeps grid lookups inside the course |
+| `src/cb_controls.c` | presents gamepads as the analog pad the game knows: stick, triggers, vibration for players 2-4 |
+
+Next steps: `plan.md` (local) and the newest entries in `scratchpad.md` (local).
 
 ## Disc facts
 
@@ -85,8 +92,8 @@ build-win/CircuitBreakers_Recompiled.exe
 - The run report (`psx_last_run_report.json` beside the exe) has `overlay_loader.disp_native` / `disp_interp`: the quick
   measure of how much game code ran interpreted. Read it from a default (HLE) boot: a full LLE boot counts mostly BIOS
   kernel code. `screenshot_file` (`path`) saves the native frame.
-- For headless runs set `internal_resolution = "1x"` in the `game.toml` of a copied run folder: about 5 times faster than
-  the 4x default.
+- For headless runs add `internal_resolution = "1x"` under `[video]` in the `game.toml` of a copied run folder (the key is
+  not there by default): about 5 times faster than the 4x default.
 - `press` takes `port: 2` and `connected: 1`, which plugs in a second pad for two-player tests.
 - CD music check without sound: `audio_wav` with `tap: 1` saves the CD input; a slice of it must be found unchanged in
   one of the track `.bin` files.

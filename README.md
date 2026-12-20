@@ -6,42 +6,40 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 [psxrecomp](https://github.com/mstan/psxrecomp), using the fork
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
 
-> [!WARNING]
-> **Work in progress.** This is an unofficial port and there is no release yet. It builds on Windows and boots to the
-> menu, and a one-player race starts, but no full race has been tested. You need your own copy of the game, which is
-> not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
+> [!NOTE]
+> Unofficial port. **The game is playable.** You need your own copy of the game, which is not included. A BIOS dump of
+> your own console is recommended; without one the free OpenBIOS is used.
 
 # Status
 
-- **Disc identified**: USA (SLUS-00697), one data track and eight CD audio tracks with the music. The build checks
-  the data track's checksum and refuses other versions.
-- **Boots**: the intro movie, the menu and the start of a one-player race run on Windows, with the CD music. The menu
-  also comes up with the free OpenBIOS.
-- **Next**: every course and mode playable, including two to four players, then the features.
+- **Playable** on Windows, with one to four players.
+- **Courses**: all 16 race courses and all 16 battle courses work, each also in reverse.
+- **Disc**: USA (SLUS-00697), one data track and eight CD audio tracks with the music. The build checks the dump and
+  refuses other versions and dumps with missing or cut music files.
+- **Runs natively**: the game's code is recompiled from your disc, so almost all of it runs as native code.
+- **Linux and macOS**: there are build kits, but nobody has played the game there yet.
 
 # Features
 
-- **Smooth 60 fps**: races, the car room, course select and the tunnel draw one in-between picture for every picture of
-  the original. The game itself still runs at its original speed. On by default; "Original 30 fps" is on the launcher's
-  Mods page. The pause menu and the result page stay at 30: the game stands still behind them.
-- **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching; rain and snow fall there too.
-  16:9 by default; 4:3 and "Fit to window" (up to 21:9) are on the launcher's Mods page. The intro and logo screens stay 4:3.
-- **Full car models**: every car keeps its detailed model and separate wheels at any distance. The original switches to a
-  simpler one further away; you can turn that back on.
-  The turning cars in the room where you choose one get the full model too.
-- **Steady geometry**: roads, walls and cars no longer wobble, and textures stay straight instead of bending, also in the
-  underwater courses. On by default; you can turn it off on the launcher's Mods page.
-- **View distance**: in races the course, cars and objects are drawn about twice as far before they fade into the sky. The
-  original distance stays available.
+All are on by default. The first six are on the launcher's Mods page, where each one can be switched back to the
+original. The cars, courses and handling stay as they were.
 
+- **Smooth 60 fps**: races, battles and the 3D menus show one in-between picture for every picture of the original. The
+  game itself still runs at its original speed. The pause menu and the result page stay at 30: the game stands still
+  behind them.
+- **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching; rain and snow fall there
+  too. 16:9 by default, or "Fit to window" up to 21:9. The intro and logo screens stay 4:3.
+- **Full car models**: every car keeps its detailed model and separate wheels at any distance, also in the room where you
+  choose one. The original switches to a simpler model further away.
+- **Steady geometry (PGXP)**: roads, walls and cars no longer wobble, and textures stay straight instead of bending, also
+  in the underwater courses.
+- **Far view**: in races the course, cars and objects are drawn about twice as far before they fade into the sky.
 - **Analog controls**: a gamepad's left stick steers gradually, the right trigger accelerates and the left trigger brakes,
   for all four players, through the game's own analog support. LB changes the weapon, RB uses it. The D-pad and the other
-  buttons work as before, and "Original" is on the launcher's Mods page, with an optional smaller stick dead zone. The
-  game's vibration works for all four players.
+  buttons work as before. A smaller stick dead zone is optional.
+- **Vibration** for all four players.
 - **Button remapping**: keyboard and gamepad buttons can be changed on the launcher's Controller page. By default the
   keyboard steers with the arrow keys; X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
-
-The cars, courses and handling stay as they were.
 
 |           |                              |
 | --------- | ---------------------------- |
@@ -60,9 +58,25 @@ You need:
   files together in one folder: tracks 2-9 hold the music.
 - **Recommended: an SCPH-1001 BIOS** dumped from your own console. Without one, the bundled
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
+- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits exist but are untested for
+  this game.
 
-There is no release yet. Releases will be **build kits**, not the game: the source plus a launcher that builds the
-game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+Get the newest **build kit** from the [Releases](../../releases) page (on Windows,
+`CircuitBreakers-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that
+builds the game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+
+1. Extract the kit to a short folder, such as `C:\Circuit`.
+2. Double-click **`CircuitBreakers.exe`**. The first time, it downloads the build tools once (about 200 MB, with their
+   own Python).
+3. Press **Browse Disc** and pick your disc's `.cue` file. A BIOS is optional.
+4. Press **Generate & rebuild**. It checks the disc and builds the game in a few minutes, then starts it.
+5. To play again, double-click `CircuitBreakers.exe`.
+
+A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` in the kit does the
+same build from a console window (it needs Python, or uses the one the setup installed). `BUILD_FROM_DISC.txt` in
+the kit has the details, and the Linux and macOS steps.
+
+For two to four players, choose an input under Player 2, 3 and 4 in the launcher.
 
 # Build from source
 
@@ -109,7 +123,6 @@ circuit-breakers-recomp/
 └── VERSION                        base version
 ```
 
-
 # Legal
 
 This port's original code is licensed under the [MIT License](LICENSE). The exceptions are the files that come
@@ -127,7 +140,6 @@ data is included.
 You must own the original game. Disc images under `disc/` are gitignored and
 must never be committed. Retail BIOS dumps are not redistributed and no C
 derived from one may be committed; releases run on the bundled MIT OpenBIOS.
-
 
 # Credits
 
@@ -147,7 +159,6 @@ derived from one may be committed; releases run on the bundled MIT OpenBIOS.
 - **[SDL3](https://github.com/libsdl-org/SDL)**, libchdr, zlib, libwebp, toml11, stb_image, xxHash, json11,
   TinyCC and the other libraries listed in
   [psxrecomp/THIRD_PARTY_ATTRIBUTION.md](psxrecomp/THIRD_PARTY_ATTRIBUTION.md).
-
 
 # Disclaimer
 
