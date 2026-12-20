@@ -37,9 +37,11 @@ GAME_STEM="SLUS_006.97"   # CMakeLists.txt GEN_MARKER / GEN_FULL_GLOB
 # Must equal the player's rebuild (Build_From_Disc.cmd / build_from_disc.sh and codegen_setup.c's kRebuildCmakeExtra),
 # or the cache keys differ and nothing hits. PSX_MOD_DEVELOPER_CHANNEL defaults by the CI environment variable, which
 # a player does not set: pin the player's value so the CI-built cache matches.
-# (The PGXP hook flavor is always on in CMakeLists.txt, so it needs no flag here.)
+# (The PGXP hook flavor is always on in CMakeLists.txt, so it needs no flag here.) This script serves only the Windows
+# kit, whose flavor adds link-time optimisation (PSX_RUNTIME_IPO).
 FLAVOR=(--cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED --cmake-extra=-DPSX_SDL_BACKEND=SDL3
-        --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_MOD_DEVELOPER_CHANNEL=ON)
+        --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_RUNTIME_IPO=ON
+        --cmake-extra=-DPSX_MOD_DEVELOPER_CHANNEL=ON)
 
 die() { echo "build_kit_cache: error: $*" >&2; exit 1; }
 

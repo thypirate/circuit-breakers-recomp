@@ -58,7 +58,8 @@ if errorlevel 1 goto failed
 
 rem The flavor of every build of this port: PGXP hooks (always on in CMakeLists.txt), ENHANCED execution, SDL3. Keep in step
 rem with build_from_disc.sh, scripts\build_kit_cache.sh and codegen_setup.c (kRebuildCmakeExtra).
-%PY% psxrecomp\psxrecomp_cli.py rebuild --config game.toml --project-root "%CD%" --build-dir build-release --exe-basename CircuitBreakers_Recompiled --no-pgo --cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED --cmake-extra=-DPSX_SDL_BACKEND=SDL3 --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_GAME_VERSION=%VERSION%
+rem Windows only: link-time optimisation (PSX_RUNTIME_IPO) with the kit's own clang, for less CPU in the busiest races.
+%PY% psxrecomp\psxrecomp_cli.py rebuild --config game.toml --project-root "%CD%" --build-dir build-release --exe-basename CircuitBreakers_Recompiled --no-pgo --cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED --cmake-extra=-DPSX_SDL_BACKEND=SDL3 --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_RUNTIME_IPO=ON --cmake-extra=-DPSX_GAME_VERSION=%VERSION%
 if errorlevel 1 goto failed
 if not exist "build-release\CircuitBreakers_Recompiled.exe" goto failed
 

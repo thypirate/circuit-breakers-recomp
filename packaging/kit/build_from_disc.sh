@@ -86,7 +86,8 @@ GEN_ARGS=(generate --config game.toml --project-root "${KIT}" --disc "${DISC}")
 "${PY}" psxrecomp/psxrecomp_cli.py "${GEN_ARGS[@]}" ${TOOLCHAIN_ARGS[@]+"${TOOLCHAIN_ARGS[@]}"}
 
 # The flavor of every build of this port: PGXP hooks (always on in CMakeLists.txt), ENHANCED execution, SDL3. Keep in step
-# with Build_From_Disc.cmd, scripts/build_kit_cache.sh and codegen_setup.c (kRebuildCmakeExtra).
+# with Build_From_Disc.cmd, scripts/build_kit_cache.sh and codegen_setup.c (kRebuildCmakeExtra). No link-time optimisation
+# here (the Windows kit has it): Linux may build with the system compiler, and no test builds the game C there.
 "${PY}" psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root "${KIT}" \
   --build-dir build-release --exe-basename "${EXE_NAME}" --no-pgo ${TOOLCHAIN_ARGS[@]+"${TOOLCHAIN_ARGS[@]}"} \
   --cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED \
