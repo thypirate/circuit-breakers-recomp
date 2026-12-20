@@ -62,6 +62,8 @@ psxrecomp_add_game_runtime(psx-runtime
     # -DPSXRECOMP_REQUIRE_GAME_C=ON makes a checkout without it fail instead of building a setup host.
     GEN_MARKER "generated/SLUS_006.97_dispatch.c"
     GEN_FULL_GLOB "generated/SLUS_006.97_full_*.c"
+    # Our own feature code, one file per package in mods/preloaded/packages/.
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_smooth.c"
     # CODEGEN_SETUP_SOURCES — add with recomp-ui / wizard later
 )
 

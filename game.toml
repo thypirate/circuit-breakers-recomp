@@ -33,11 +33,25 @@ known_crc32 = [
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
+# Functions a mod may hook at their entry. cb.enhancement.smooth-motion (src/cb_smooth.c): the first call of the main
+# loop, the buffer swap, and the calls an in-between pass leaves out.
+mod_function_entry_funcs = ["0x0002998C", "0x00018C7C", "0x00029B54", "0x0002A550", "0x0004E980", "0x000717F4",
+                            "0x00045328", "0x00030614", "0x000751E8", "0x00080398", "0x00060068",
+                            "0x0007A488"]
+# Instructions a mod may hook: where the draw code turns the logic clock into an angle (rippling water, swaying).
+mod_instruction_sites = ["0x0001AB40", "0x0001BC24", "0x0001C848", "0x00021F94"]
 
 [runtime]
 window_title = "CircuitBreakers Recompiled"
 memcard_dir = "saves"
 overlay_cache = true
+
+# Smooth Motion draws twice as often, which needs more CPU time than the console had. The plugin opens this gate only
+# while it draws in-between pictures: without it the timing is the original.
+[timing]
+guest_cycle_scale = 2
+guest_cycle_scale_gated = true
+guest_cycle_scale_batch = true
 
 [video]
 renderer = "opengl"
