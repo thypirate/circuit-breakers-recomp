@@ -1,4 +1,7 @@
 # Circuit Breakers Recompiled
+
+![The recompiled port at the start of a race on the CANYON 2 course](assets/cb-canyon-start.jpg)
+
 Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 [psxrecomp](https://github.com/mstan/psxrecomp), using the fork
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
@@ -95,10 +98,10 @@ circuit-breakers-recomp/
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── src/                           feature code, one file per package
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
-├── assets/                        the app icon
+├── assets/                        the app icon and the README screenshot
 ├── packaging/                     release recipe and player instructions
 ├── scripts/                       packaging scripts
-├── tools/                         symbol sync
+├── tools/                         symbol sync, app icon drawing (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
 └── VERSION                        base version
