@@ -52,7 +52,9 @@ psxrecomp_add_game_runtime(psx-runtime
     # ENABLE_SETUP_WIZARD
     WINDOW_TITLE "CircuitBreakers Recompiled"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
-    MAX_PLAYERS 4
+    # The game has 4 players (game.toml). The limit is 5 because the framework leaves the multitap out below 5, and
+    # players 3 and 4 need one: one pad on the free port plus four places on the multitap.
+    MAX_PLAYERS 5
     # No LAUNCHER_BOXART: the launcher ships no cover art and draws its placeholder. Players can add their own in
     # <build dir>/artwork/SLUS-00697/: build-win/ in a checkout, build-release/ in a build kit.
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"

@@ -45,6 +45,9 @@ aspect_ratio = "4:3"
 
 [controller]
 default_mode = "digital"
+# The game accepts a multitap on either port. Port 2 leaves player 1 on a normal port, so player 1 keeps the analog
+# controller; players 2 to 4 are on the multitap.
+multitap_port = 2
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).
