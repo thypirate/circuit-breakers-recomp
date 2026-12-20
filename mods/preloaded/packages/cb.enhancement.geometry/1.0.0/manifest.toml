@@ -1,0 +1,22 @@
+format_version = 5
+id = "cb.enhancement.geometry"
+version = "1.0.0"
+name = "Steady Geometry"
+author = "circuit-breakers-recomp"
+description = "Keeps the exact place and depth of every point, so roads, walls and cars do not wobble and textures stay straight, also in the underwater courses. PSX_GEOMETRY_CORRECTION=0 and PSX_PERSPECTIVE_TEXTURING=0 turn it off for a test run."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "geometry"
+name = "Steady Geometry"
+description = "No wobbling roads, walls and cars, and no bending textures. Turn it off for the original look."
+group = "Video"
+default_enabled = true
+
+[[plugin]]
+feature = "geometry"
+id = "cb.geometry"

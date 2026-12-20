@@ -24,9 +24,11 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
   "Fit to window" (up to 21:9) are on the launcher's Mods page. The intro and logo screens stay 4:3.
 - **Full car models**: every car keeps its detailed model and separate wheels at any distance. The original switches to a
   simpler one further away; you can turn that back on.
+- **Steady geometry**: roads, walls and cars no longer wobble, and textures stay straight instead of bending, also in the
+  underwater courses. On by default; you can turn it off on the launcher's Mods page.
 
-Planned: high resolution with steady geometry, view distance and remappable controls, set in the game's
-launcher. The cars, courses and handling stay as they were.
+Planned: view distance and remappable controls, set in the game's launcher. The cars, courses and handling stay as
+they were.
 
 |           |                              |
 | --------- | ---------------------------- |

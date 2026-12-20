@@ -42,7 +42,8 @@ mod_function_entry_funcs = ["0x0002998C", "0x00018C7C", "0x00029B54", "0x0002A55
 mod_instruction_sites = ["0x0001AB40", "0x0001BC24", "0x0001C848", "0x00021F94",
                          "0x00032738", "0x00032CD0", "0x000330B0", "0x000330D0", "0x00033414", "0x00033800",
                          "0x00033848", "0x00047330", "0x0004F0FC", "0x0004FAF0", "0x0005F360",
-                         "0x0001F6A0", "0x0001F8F4", "0x0001FE20", "0x000200A0", "0x000200DC", "0x0002021C"]
+                         "0x0001F6A0", "0x0001F8F4", "0x0001FE20", "0x000200A0", "0x000200DC", "0x0002021C",
+                         "0x0001AB80", "0x0001AB84", "0x0001BC64", "0x0001BC68", "0x0001C888", "0x0001C88C"]
 
 [runtime]
 window_title = "CircuitBreakers Recompiled"
@@ -59,6 +60,12 @@ guest_cycle_scale_batch = true
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# Steady geometry (PGXP) and perspective-correct textures. Needs the PGXP build flavour (CMakeLists.txt). The mod
+# cb.enhancement.geometry (src/cb_geometry.c) is the switch, so no [video] geometry keys here.
+pgxp_mod_only = true
+# Off: it only fixes a few far polygons that show through rock (0.001% of the picture on average over 128 scenes), and
+# the heaviest course then drops to 56 pictures a second for a few seconds at 21:9.
+pgxp_depth_buffer = false
 
 # A 3D title: without this the runtime's 2D-scene classifier (no polygon past the 4:3 edge yet) shows races at 4:3.
 [widescreen]

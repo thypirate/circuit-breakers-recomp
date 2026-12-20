@@ -22,8 +22,9 @@ game code and config at the root, `psxrecomp/` as a submodule on the fork `thypi
 
 Status (2026-12-20): the first Windows build boots to the menu with SCPH-1001 and with OpenBIOS, and reaches a
 one-player race with CD music. Features so far: 60 fps in races (`src/cb_smooth.c`), widescreen
-(`src/cb_widescreen.c`) and full car models at any distance (`src/cb_detail.c`). Next steps: `plan.md` (local) and the
-newest entries in `scratchpad.md` (local).
+(`src/cb_widescreen.c`), full car models at any distance (`src/cb_detail.c`) and steady geometry (PGXP;
+`src/cb_geometry.c`: the switch, and the underwater courses). Next steps: `plan.md` (local) and the newest entries in
+`scratchpad.md` (local).
 
 ## Disc facts
 
