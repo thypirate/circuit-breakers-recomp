@@ -37,13 +37,19 @@ strict = true
 # loop, the buffer swap, and the calls an in-between pass leaves out.
 mod_function_entry_funcs = ["0x0002998C", "0x00018C7C", "0x00029B54", "0x0002A550", "0x0004E980", "0x000717F4",
                             "0x00045328", "0x00030614", "0x000751E8", "0x00080398", "0x00060068",
-                            "0x0007A488"]
+                            "0x0007A488", "0x0001A15C"]
 # Instructions a mod may hook: where the draw code turns the logic clock into an angle (rippling water, swaying).
 mod_instruction_sites = ["0x0001AB40", "0x0001BC24", "0x0001C848", "0x00021F94",
                          "0x00032738", "0x00032CD0", "0x000330B0", "0x000330D0", "0x00033414", "0x00033800",
                          "0x00033848", "0x00047330", "0x0004F0FC", "0x0004FAF0", "0x0005F360",
                          "0x0001F6A0", "0x0001F8F4", "0x0001FE20", "0x000200A0", "0x000200DC", "0x0002021C",
-                         "0x0001AB80", "0x0001AB84", "0x0001BC64", "0x0001BC68", "0x0001C888", "0x0001C88C"]
+                         "0x0001AB80", "0x0001AB84", "0x0001BC64", "0x0001BC68", "0x0001C888", "0x0001C88C",
+                         "0x00018CC4", "0x0002824C", "0x00018E1C", "0x000326C0", "0x000326EC", "0x000337D4", "0x0005F344", "0x000200F0",
+                         "0x00022268", "0x00022940", "0x00022B5C", "0x00021DD0", "0x000226A8", "0x0001AD20", "0x0001AEB0", "0x0001B070",
+                         "0x0001B24C", "0x0001BE0C", "0x0001BFA8", "0x0001C164", "0x0001C350", "0x0001CAC8", "0x0001CD14", "0x0001CF1C",
+                         "0x0001D16C", "0x0001DA00", "0x0001DBD4", "0x00021DE0", "0x000226C4", "0x00022B74", "0x00024A90", "0x00022958",
+                         "0x00022280", "0x0001F1B0", "0x0001F3B8", "0x00020990", "0x000209B4", "0x00023DCC", "0x00023F1C", "0x00024074",
+                         "0x000241DC", "0x000245CC", "0x00024738", "0x000248A4", "0x00068FD8", "0x00069A44", "0x0006A1CC"]
 
 [runtime]
 window_title = "CircuitBreakers Recompiled"
@@ -51,9 +57,9 @@ memcard_dir = "saves"
 overlay_cache = true
 
 # Smooth Motion draws twice as often, which needs more CPU time than the console had. The plugin opens this gate only
-# while it draws in-between pictures: without it the timing is the original.
+# while it draws in-between pictures or a longer view: without them the timing is the original.
 [timing]
-guest_cycle_scale = 3
+guest_cycle_scale = 8
 guest_cycle_scale_gated = true
 guest_cycle_scale_batch = true
 

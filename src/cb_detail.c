@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cb_distance.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -20,9 +21,7 @@ static int s_full;
 #define DRAW_BUFFER_BYTES 142500u
 #define FULL_MODEL_LIMIT 124000u
 static int room(void) {
-    uint32_t used = psx_mod_read_word(0xA6984u) - psx_mod_read_word(0xA71FCu);
-    if (used >= DRAW_BUFFER_BYTES) used -= DRAW_BUFFER_BYTES;
-    return used < FULL_MODEL_LIMIT;
+    return cb_packet_room() > DRAW_BUFFER_BYTES - FULL_MODEL_LIMIT;
 }
 static uint32_t s_kept; /* test aid: cars that kept the original choice for lack of room */
 static void model_choice(struct CPUState* cpu, uint32_t a) { /* 0x2021C slt v1,v1,v0: $v0 = depth */

@@ -57,6 +57,9 @@ psxrecomp_add_game_runtime(psx-runtime
     # The game has 4 players (game.toml). The limit is 5 because the framework leaves the multitap out below 5, and
     # players 3 and 4 need one: one pad on the free port plus four places on the multitap.
     MAX_PLAYERS 5
+    # The library's wait for the vblank (0x7A600): counts a timeout on the stack down until the vblank count at 0x8F3DC
+    # reaches the target. No other exit depends on the counter and nothing else reads it, so the host may skip the turns.
+    NATIVE_IDLE_WAIT_SITES 0x0007A628 0x0007A670
     # No LAUNCHER_BOXART: the launcher ships no cover art and draws its placeholder. Players can add their own in
     # <build dir>/artwork/SLUS-00697/: build-win/ in a checkout, build-release/ in a build kit.
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
@@ -69,6 +72,8 @@ psxrecomp_add_game_runtime(psx-runtime
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_widescreen.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_detail.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_geometry.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_distance.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_course.c"
     # CODEGEN_SETUP_SOURCES — add with recomp-ui / wizard later
 )
 

@@ -1,0 +1,39 @@
+format_version = 5
+id = "cb.enhancement.distance"
+version = "1.0.0"
+name = "View Distance"
+author = "circuit-breakers-recomp"
+description = "Shows the course, cars and objects about twice as far in races, before they fade into the sky. CB_VIEW=800 (or 0) overrides the choice for a test run."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "distance"
+name = "View Distance"
+description = "A longer view in races."
+group = "Video"
+default_enabled = true
+
+[[option]]
+feature = "distance"
+id = "view_distance"
+label = "View distance"
+description = "Original ends the view where the PlayStation game did. Far shows the course, cars and objects about twice as far."
+group = "Video"
+type = "choice"
+default = "far"
+
+[[option.choice]]
+value = "original"
+label = "Original"
+
+[[option.choice]]
+value = "far"
+label = "Far (default)"
+
+[[plugin]]
+feature = "distance"
+id = "cb.distance"
