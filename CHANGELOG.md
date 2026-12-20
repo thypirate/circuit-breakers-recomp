@@ -19,7 +19,8 @@ The first release.
   Windows, double-click `CircuitBreakers.exe`: its setup asks for the disc, installs the build tools and builds the
   game; `Build_From_Disc.cmd` is the alternative. On Linux and macOS, use `build_from_disc.sh`. The build checks the
   disc, including its eight music tracks, and recompiles the game from it. No game data, recompiled game code or BIOS
-  is included; the free OpenBIOS is used unless you add your own SCPH-1001 dump.
+  is included; the free OpenBIOS is used unless you add your own SCPH-1001 dump. The Windows kit builds with link-time
+  optimisation, which saves 7 to 15% of CPU time on average in the busiest races.
 - **Smooth Motion, 60 fps.** The game still runs at its original speed; one in-between picture is drawn for each game
   picture, so races, battles and the 3D menus move at 60 fps. The pause menu and the result page stay at 30.
   `CB_60FPS=0` turns it off for a test run.

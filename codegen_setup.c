@@ -13,6 +13,11 @@ static const char* const kRebuildCmakeExtra[] = {
     "-DPSX_SDL_BACKEND=SDL3",
     "-DPSX_PGXP_VARIANT=OFF",
     "-DBUILD_TESTING=OFF",
+#ifdef _WIN32
+    /* Windows kit only: link-time optimisation with the kit's own clang. Linux builds with the player's system
+     * compiler, which a build without the disc cannot test. */
+    "-DPSX_RUNTIME_IPO=ON",
+#endif
     NULL,
 };
 

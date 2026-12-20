@@ -90,7 +90,8 @@ game C and only OpenBIOS, `-DCB_SETUP_HOST=ON`), whose first-run wizard runs `ge
 flavor (`codegen_setup.c`), then starts `build-release/CircuitBreakers_Recompiled.exe` and forwards there from then
 on. `Build_From_Disc.cmd` is the alternative (it needs Python 3.11+, or the Python the launcher's setup installed).
 `codegen_setup.c` only names the title, its folders and the kit's flavor (`kRebuildCmakeExtra`, kept in step with
-`Build_From_Disc.cmd`, `build_from_disc.sh` and `scripts/build_kit_cache.sh`); the wizard is the framework's own.
+`Build_From_Disc.cmd`, `build_from_disc.sh` and `scripts/build_kit_cache.sh`); the wizard is the framework's own. The
+Windows flavor adds link-time optimisation (`-DPSX_RUNTIME_IPO=ON`), so the cache must be built with it too.
 
 ## 3. Publish
 
