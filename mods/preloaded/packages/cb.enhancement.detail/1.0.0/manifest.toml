@@ -1,0 +1,39 @@
+format_version = 5
+id = "cb.enhancement.detail"
+version = "1.0.0"
+name = "Car Detail"
+author = "circuit-breakers-recomp"
+description = "Draws every car with its full model and separate wheels at any distance. CB_CAR_DETAIL=1 (or 0) overrides the choice for a test run."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00697"
+
+[[feature]]
+id = "detail"
+name = "Car Detail"
+description = "Full car models at any distance."
+group = "Video"
+default_enabled = true
+
+[[option]]
+feature = "detail"
+id = "car_detail"
+label = "Car models"
+description = "Original uses the game's simpler model, without separate wheels, for cars further away. Full draws every car with its full model at any distance."
+group = "Video"
+type = "choice"
+default = "full"
+
+[[option.choice]]
+value = "original"
+label = "Original"
+
+[[option.choice]]
+value = "full"
+label = "Full (default)"
+
+[[plugin]]
+feature = "detail"
+id = "cb.detail"
