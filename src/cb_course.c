@@ -9,7 +9,11 @@
  *
  * Piece: +82 number of faces, +84 mesh. Mesh: number of points, then 20 bytes a point (position, normal, colour), then
  * the faces: +0 shape (1, 3 = triangle, 5, 7 = quad; 3 and 7 with a colour per point), +2 two-sided, +4 the points,
- * +24 near texture, from +34 (shape below 4) or +36 a smaller far one. */
+ * +24 near texture, from +34 (shape below 4) or +36 a smaller far one.
+ *
+ * Which pieces are drawn: the game spreads from the camera's own cell of the course grid to its neighbours (0x325AC). It
+ * checks the neighbours against the grid, but not the first cell. With the camera above the top layer it read behind the
+ * grid, drew rubbish with it, and wrote over its own code. Here the first cell is the nearest one inside the grid. */
 #include <stdlib.h>
 #include <string.h>
 
@@ -33,6 +37,12 @@ void psx_hle_gte_execute(struct CPUState* cpu, uint32_t command);
 #define G_SPECIAL 0xA6D8Cu    /* 1: another routine (0x1D1B0) draws */
 #define G_WATER 0xA6D34u      /* 2: under water, points ripple */
 #define G_CLOCK 0xA692Cu
+#define G_CAMERA_X 0xA668Cu   /* 12 fraction bits; a cell is 512 wide */
+#define G_CAMERA_Y 0xA669Cu
+#define G_CAMERA_Z 0xA66A0u
+#define G_START_X 0xA7020u    /* added to the camera's place: the grid's corner */
+#define G_START_Y 0xA7308u
+#define G_GRID 0xA6C48u       /* address of the grid's size: columns, rows, layers */
 #define POINTS 256u
 #define RTPS 0x180001u
 #define RTPT 0x280030u
@@ -197,8 +207,29 @@ static int piece(struct CPUState* cpu, uint32_t address) {
     return DONE(p);
 }
 
+/* 0x32B18: the first cell is chosen. On the scratchpad: its place seen from the camera (three halfwords: row, layer and
+ * column, 512 less for each step up) and from +8 its column, row x columns and layer x columns x rows. */
+static void first_cell(struct CPUState* cpu, uint32_t address) {
+    static const uint32_t PLACE[3] = {4u, 0u, 2u};
+    (void)cpu; (void)address;
+    const uint32_t grid = psx_mod_read_word(G_GRID);
+    const int32_t size[3] = {(int32_t)psx_mod_read_word(grid), (int32_t)psx_mod_read_word(grid + 4u), (int32_t)psx_mod_read_word(grid + 8u)};
+    const int32_t step[3] = {1, size[0], size[0] * size[1]};
+    int32_t cell[3] = {
+        (int32_t)(psx_mod_read_word(G_CAMERA_X) + psx_mod_read_word(G_START_X)) >> 21,
+        (int32_t)(psx_mod_read_word(G_CAMERA_Y) + psx_mod_read_word(G_START_Y)) >> 21,
+        (int32_t)psx_mod_read_word(G_CAMERA_Z) >> 21};
+    for (uint32_t i = 0; i < 3u; i++) {
+        const int32_t in = cell[i] < 0 ? 0 : cell[i] >= size[i] ? size[i] - 1 : cell[i];
+        if (in == cell[i] || size[i] <= 0) continue;
+        psx_mod_write_half(SCRATCH + 8u + i * 2u, (uint16_t)(in * step[i]));
+        psx_mod_write_half(SCRATCH + PLACE[i], (uint16_t)(psx_mod_read_half(SCRATCH + PLACE[i]) + (cell[i] - in) * 512));
+    }
+}
+
 PSX_MOD_CONSTRUCTOR(cb_register_course) {
     const char* e = getenv("CB_COURSE"); /* test aid: 0 = the game's own drawing */
     if (e && *e) s_on = *e != '0';
     (void)psx_mod_register_function_filter_plugin(ID, DRAW_PIECE, piece);
+    (void)psx_mod_register_instruction_plugin(ID, 0x32B18u, 0x9382032Cu, first_cell);
 }
