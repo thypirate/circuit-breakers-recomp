@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "cb_distance.h"
+#include "cb_ram.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -22,8 +23,6 @@
 #define G_PACKET 0xA6984u     /* next free byte of the draw buffer */
 #define G_PACKETS 0xA71FCu    /* start of the game's own draw buffers */
 #define G_BUFFER 0xA6E1Cu     /* number of the buffer being filled */
-#define G_FRONT_END 0xA6B24u
-#define G_TUNNEL 0xA7318u
 #define PACKET_BYTES 400000u
 #define PACKET_RESERVE 90000u /* for what follows the course: eight full cars up to 46,000, the rest up to 9,600 */
 #define OWN_PACKET_BYTES 142500u

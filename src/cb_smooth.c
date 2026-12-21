@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "cb_distance.h"
+#include "cb_ram.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -39,9 +40,6 @@ uint8_t* memory_get_ram_ptr(void);
 #define G_PACKETS 0xA71FCu     /* start of the two draw buffers */
 #define PACKET_BYTES (2u * 142500u)
 #define G_BUFFER 0xA6E1Cu      /* number of the draw buffer, 0 or 1 */
-#define G_PAGE 0xA6674u        /* u8: pause menu, result page ... 0 = driving */
-#define G_FRONT_END 0xA6B24u
-#define G_TUNNEL 0xA7318u
 #define G_MENU 0xA64A8u        /* front end: 0 = car room, 2 = course select */
 #define G_LEAVE 0xA716Cu       /* passes until the main loop is left, 0 = stay */
 

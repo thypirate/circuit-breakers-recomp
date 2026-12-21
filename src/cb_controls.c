@@ -17,14 +17,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cb_ram.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 #include "sio.h"
 
 #define ID "cb.controls"
-#define G_FRONT_END 0xA6B24u
-#define G_TUNNEL 0xA7318u
-#define G_PAGE 0xA6674u     /* byte: pause menu, result page; 0 = driving */
 #define G_BUTTONS 0xA7120u  /* the game's button bits: 8 pads, a halfword each */
 #define G_ANALOG 0xA6F5Cu   /* 1 = analog pad, 8 halfwords */
 #define G_STICKS 0xBC860u   /* left x, left y, right x, right y, a word each, 8 pads */
