@@ -1,0 +1,20 @@
+# The flavor of every player build of Circuit Breakers Recompiled: the cmake options that each build path passes to
+# `psxrecomp_cli.py rebuild`. This file is their only copy. Read by:
+#   Build_From_Disc.cmd          the Windows kit's script (all lines)
+#   build_from_disc.sh           the Linux and macOS kits' script (no windows: lines)
+#   codegen_setup.c              the setup launcher's first-run rebuild, through CMakeLists.txt (all lines on Windows)
+#   scripts/build_kit_cache.sh   the Windows kit's compiler cache (all lines: its keys must equal the player build's)
+#   .github/workflows/release.yml  the CI compile check (no windows: lines, see there)
+# scripts/check_kit_options.py checks that every path still gets these values.
+#
+# Format: one option per line, no spaces inside an option. "windows: " in front marks a Windows-only option; keep
+# those last, so every path keeps the order it always had. Lines starting with # are comments.
+#
+# The PGXP hook flavor is always on in CMakeLists.txt, so it needs no option here.
+-DPSX_EXECUTION_PROFILE=ENHANCED
+-DPSX_SDL_BACKEND=SDL3
+-DPSX_PGXP_VARIANT=OFF
+-DBUILD_TESTING=OFF
+# Link-time optimisation with the Windows kit's own clang: less CPU in the busiest races (7-15 %, PR #22). Not on
+# Linux or macOS: there the player's system compiler may build the game, and no test builds the game C there.
+windows: -DPSX_RUNTIME_IPO=ON

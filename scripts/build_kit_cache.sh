@@ -34,14 +34,6 @@ TC_ARGS=()
 EMIT_ARGS=()
 VERIFY=1
 GAME_STEM="SLUS_006.97"   # CMakeLists.txt GEN_MARKER / GEN_FULL_GLOB
-# Must equal the player's rebuild (Build_From_Disc.cmd / build_from_disc.sh and codegen_setup.c's kRebuildCmakeExtra),
-# or the cache keys differ and nothing hits. PSX_MOD_DEVELOPER_CHANNEL defaults by the CI environment variable, which
-# a player does not set: pin the player's value so the CI-built cache matches.
-# (The PGXP hook flavor is always on in CMakeLists.txt, so it needs no flag here.) This script serves only the Windows
-# kit, whose flavor adds link-time optimisation (PSX_RUNTIME_IPO).
-FLAVOR=(--cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED --cmake-extra=-DPSX_SDL_BACKEND=SDL3
-        --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_RUNTIME_IPO=ON
-        --cmake-extra=-DPSX_MOD_DEVELOPER_CHANNEL=ON)
 
 die() { echo "build_kit_cache: error: $*" >&2; exit 1; }
 
@@ -64,6 +56,21 @@ KIT="$(cd "${KIT}" && pwd)"
 VERSION="$(tr -d '\r\n' < "${KIT}/VERSION")"
 TITLE_COMMIT="$(sed -n 's/^title //p' "${KIT}/KIT_MANIFEST.txt" 2>/dev/null | tr -d '\r')"
 [[ -n "${TITLE_COMMIT}" ]] || die "${KIT}/KIT_MANIFEST.txt names no title commit"
+# FLAVOR must equal the player's rebuild, or the cache keys differ and nothing hits: the kit's own
+# packaging/kit/cmake_options.txt, Windows-only lines included (this script serves only the Windows kit).
+# PSX_MOD_DEVELOPER_CHANNEL defaults by the CI environment variable, which a player does not set: pin the player's
+# value so the CI-built cache matches.
+KIT_CMAKE=()
+while read -r opt rest || [[ -n "${opt}" ]]; do
+  opt="${opt%$'\r'}"; rest="${rest%$'\r'}"
+  case "${opt}" in
+    ""|\#*) ;;
+    windows:) KIT_CMAKE+=("--cmake-extra=${rest}") ;;
+    *) KIT_CMAKE+=("--cmake-extra=${opt}") ;;
+  esac
+done < "${KIT}/packaging/kit/cmake_options.txt"
+[[ ${#KIT_CMAKE[@]} -gt 0 ]] || die "${KIT}/packaging/kit/cmake_options.txt holds no options"
+FLAVOR=("${KIT_CMAKE[@]}" --cmake-extra=-DPSX_MOD_DEVELOPER_CHANNEL=ON)
 
 PY=""
 for cand in python py; do
