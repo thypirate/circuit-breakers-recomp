@@ -19,3 +19,6 @@
 # Link-time optimisation with the Windows kit's own clang: less CPU in the busiest races (7-15 %, PR #22). Not on
 # Linux or macOS: there the player's system compiler may build the game, and no test builds the game C there.
 windows: -DPSX_RUNTIME_IPO=ON
+# The framework keeps a ThinLTO cache next to the build (PSX_THINLTO_CACHE, on by default) so that relinks reuse
+# unchanged modules. A player links once, so it would only take disk space (55-115 MB); the exe is the same.
+windows: -DPSX_THINLTO_CACHE=OFF
