@@ -5,19 +5,12 @@
 
 #include "psxrecomp_codegen_host.h"
 
-/* The flavor the build kits build (packaging/kit/Build_From_Disc.cmd, build_from_disc.sh and
- * scripts/build_kit_cache.sh): ENHANCED execution, SDL3 (the PGXP hook flavor is always on in CMakeLists.txt).
- * Keep the lists in step. */
+/* CB_KIT_CMAKE_OPTIONS: the flavor every player build gets, from packaging/kit/cmake_options.txt (CMakeLists.txt
+ * writes the header; the Windows-only lines are in it when the launcher is built for Windows). */
+#include "cb_kit_cmake_options.h"
+
 static const char* const kRebuildCmakeExtra[] = {
-    "-DPSX_EXECUTION_PROFILE=ENHANCED",
-    "-DPSX_SDL_BACKEND=SDL3",
-    "-DPSX_PGXP_VARIANT=OFF",
-    "-DBUILD_TESTING=OFF",
-#ifdef _WIN32
-    /* Windows kit only: link-time optimisation with the kit's own clang. Linux builds with the player's system
-     * compiler, which a build without the disc cannot test. */
-    "-DPSX_RUNTIME_IPO=ON",
-#endif
+    CB_KIT_CMAKE_OPTIONS
     NULL,
 };
 

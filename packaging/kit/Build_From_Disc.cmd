@@ -56,10 +56,11 @@ if not defined BIOS %PY% psxrecomp\psxrecomp_cli.py generate --config game.toml 
 if defined BIOS %PY% psxrecomp\psxrecomp_cli.py generate --config game.toml --project-root "%CD%" --disc "%DISC%" --bios "%BIOS%"
 if errorlevel 1 goto failed
 
-rem The flavor of every build of this port: PGXP hooks (always on in CMakeLists.txt), ENHANCED execution, SDL3. Keep in step
-rem with build_from_disc.sh, scripts\build_kit_cache.sh and codegen_setup.c (kRebuildCmakeExtra).
-rem Windows only: link-time optimisation (PSX_RUNTIME_IPO) with the kit's own clang, for less CPU in the busiest races.
-%PY% psxrecomp\psxrecomp_cli.py rebuild --config game.toml --project-root "%CD%" --build-dir build-release --exe-basename CircuitBreakers_Recompiled --no-pgo --cmake-extra=-DPSX_EXECUTION_PROFILE=ENHANCED --cmake-extra=-DPSX_SDL_BACKEND=SDL3 --cmake-extra=-DPSX_PGXP_VARIANT=OFF --cmake-extra=-DBUILD_TESTING=OFF --cmake-extra=-DPSX_RUNTIME_IPO=ON --cmake-extra=-DPSX_GAME_VERSION=%VERSION%
+rem The flavor of every build of this port: packaging\kit\cmake_options.txt, Windows-only lines included.
+set "KIT_CMAKE="
+for /f "usebackq eol=# tokens=1,2" %%a in ("packaging\kit\cmake_options.txt") do call :kit_option "%%a" "%%b"
+if not defined KIT_CMAKE goto no_options
+%PY% psxrecomp\psxrecomp_cli.py rebuild --config game.toml --project-root "%CD%" --build-dir build-release --exe-basename CircuitBreakers_Recompiled --no-pgo%KIT_CMAKE% --cmake-extra=-DPSX_GAME_VERSION=%VERSION%
 if errorlevel 1 goto failed
 if not exist "build-release\CircuitBreakers_Recompiled.exe" goto failed
 
@@ -73,6 +74,15 @@ explorer /select,"%CD%\build-release\CircuitBreakers_Recompiled.exe"
 pause
 exit /b 0
 
+rem One line of packaging\kit\cmake_options.txt: "-D..." or "windows: -D...".
+:kit_option
+if "%~2"=="" (set "KIT_CMAKE=%KIT_CMAKE% --cmake-extra=%~1") else if /i "%~1"=="windows:" set "KIT_CMAKE=%KIT_CMAKE% --cmake-extra=%~2"
+exit /b 0
+
+:no_options
+echo packaging\kit\cmake_options.txt is missing or empty: the kit is incomplete.
+pause
+exit /b 1
 :no_disc
 echo Disc not found: "%DISC%"
 goto usage
