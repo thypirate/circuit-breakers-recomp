@@ -90,8 +90,8 @@ game C and only OpenBIOS, `-DCB_SETUP_HOST=ON`), whose first-run wizard runs `ge
 flavor, then starts `build-release/CircuitBreakers_Recompiled.exe` and forwards there from then on.
 `Build_From_Disc.cmd` is the alternative (it needs Python 3.11+, or the Python the launcher's setup installed).
 `codegen_setup.c` only names the title and its folders; the wizard is the framework's own. The kit's flavor is
-`packaging/kit/cmake_options.txt`, read by the wizard (through `CMakeLists.txt`), both player scripts, the kit cache
-and CI. Its Windows-only line adds link-time optimisation (`-DPSX_RUNTIME_IPO=ON`), which the cache reads too.
+`packaging/kit/cmake_options.txt`, which the wizard, both player scripts, the kit cache and CI pass to
+`rebuild --cmake-options-file`. Its Windows-only line adds link-time optimisation (`-DPSX_RUNTIME_IPO=ON`), which the cache reads too.
 `scripts/check_kit_options.py` checks that every path still gets the same options.
 
 ## 3. Publish
