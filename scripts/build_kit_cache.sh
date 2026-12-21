@@ -57,12 +57,10 @@ VERSION="$(tr -d '\r\n' < "${KIT}/VERSION")"
 TITLE_COMMIT="$(sed -n 's/^title //p' "${KIT}/KIT_MANIFEST.txt" 2>/dev/null | tr -d '\r')"
 [[ -n "${TITLE_COMMIT}" ]] || die "${KIT}/KIT_MANIFEST.txt names no title commit"
 # FLAVOR must equal the player's rebuild, or the cache keys differ and nothing hits: the kit's own
-# packaging/kit/cmake_options.txt with its Windows lines (this script serves only the Windows kit).
-# PSX_MOD_DEVELOPER_CHANNEL defaults by the CI environment variable, which a player does not set: pin the player's
-# value so the CI-built cache matches.
+# packaging/kit/cmake_options.txt with its Windows lines (this script serves only the Windows kit). The file also
+# sets PSX_MOD_DEVELOPER_CHANNEL, whose framework default follows the CI variable, so the CI-built cache matches.
 [[ -f "${KIT}/packaging/kit/cmake_options.txt" ]] || die "${KIT} has no packaging/kit/cmake_options.txt"
-FLAVOR=(--cmake-options-file "${KIT}/packaging/kit/cmake_options.txt" --cmake-options-platform windows
-        --cmake-extra=-DPSX_MOD_DEVELOPER_CHANNEL=ON)
+FLAVOR=(--cmake-options-file "${KIT}/packaging/kit/cmake_options.txt" --cmake-options-platform windows)
 
 PY=""
 for cand in python py; do

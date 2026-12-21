@@ -16,6 +16,10 @@
 -DPSX_SDL_BACKEND=SDL3
 -DPSX_PGXP_VARIANT=OFF
 -DBUILD_TESTING=OFF
+# The framework's mod developer channel (features whose manifest says channel = "developer") is on by default
+# outside CI, so on a player's PC. Release builds are meant not to carry it (psxrecomp 4cc04be3), and no package of
+# this port uses it.
+-DPSX_MOD_DEVELOPER_CHANNEL=OFF
 # Link-time optimisation with the Windows kit's own clang: less CPU in the busiest races (7-15 %, PR #22). Not on
 # Linux or macOS: there the player's system compiler may build the game, and no test builds the game C there.
 windows: -DPSX_RUNTIME_IPO=ON
