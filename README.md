@@ -164,7 +164,7 @@ derived from one may be committed; releases run on the bundled MIT OpenBIOS.
 - **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** and **[REA](https://github.com/morluto/rea)**:
   reverse engineering of the game's code.
 - **[SDL3](https://github.com/libsdl-org/SDL)**, libchdr, zlib, libwebp, toml11, stb_image, xxHash, json11,
-  TinyCC and the other libraries listed in
+  TinyCC, the Python embeddable package (overlay toolchain) and the other libraries listed in
   [psxrecomp/THIRD_PARTY_ATTRIBUTION.md](psxrecomp/THIRD_PARTY_ATTRIBUTION.md).
 
 # Disclaimer
