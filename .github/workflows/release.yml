@@ -447,16 +447,16 @@ jobs:
       # Everything the player's `rebuild` compiles except the game C: runtime, title sources (src/, mods),
       # framework cores, vendored SDL3/zlib/libwebp. PSX_DEPS_OFFLINE makes any download a hard error, proving
       # the kit is self-contained. Setup-host mode is the framework's no-game-C configuration.
-      # The kit's flavor comes from packaging/kit/cmake_options.txt, without its platform lines on every runner
-      # (--cmake-options-platform none): this check has never built the Windows kit's link-time optimisation
-      # (scripts/check_kit_options.py lists it).
+      # The kit's flavor comes from packaging/kit/cmake_options.txt with the runner's own platform lines, as the
+      # player's script reads it: the Windows check links with the Windows kit's link-time optimisation and its
+      # ThinLTO cache off, so it compiles the Windows kit's exact flags.
       - name: Compile runtime and title sources (no game C)
         working-directory: ${{ env.KIT }}
         run: |
           set -euo pipefail
           args=(rebuild --config game.toml --project-root . --build-dir build-ci
             --exe-basename CircuitBreakers_Recompiled --no-pgo
-            --cmake-options-file packaging/kit/cmake_options.txt --cmake-options-platform none
+            --cmake-options-file packaging/kit/cmake_options.txt
             "--cmake-extra=-DPSX_GAME_VERSION=${{ needs.prepare.outputs.version }}"
             --cmake-extra=-DPSXRECOMP_REQUIRE_GAME_C=OFF --cmake-extra=-DPSXRECOMP_FORCE_SETUP_HOST=ON
             --cmake-extra=-DPSX_SETUP_WIZARD=ON --cmake-extra=-DPSXRECOMP_ALLOW_NO_BIOS=ON
