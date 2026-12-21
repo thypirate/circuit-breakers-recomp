@@ -57,13 +57,8 @@ ALLOWED = [
     ("CircuitBreakers", "sh", "linux", "PSX_RUNTIME_IPO", "OFF",
      "LTO is Windows-only: Linux may build with the player's system compiler, which no test covers (PR #22)"),
     ("CircuitBreakers", "sh", "macos", "PSX_RUNTIME_IPO", "OFF", "LTO is Windows-only (see sh/linux)"),
-    ("CircuitBreakers", "ci", "windows", "PSX_RUNTIME_IPO", "OFF",
-     "KNOWN GAP, not a design choice: the Windows CI compile check runs without LTO, so it does not compile the "
-     "Windows kit's exact flags. Kept as is until someone decides to spend the CI time (LTO link)"),
     ("CircuitBreakers", "sh", "*", "PSX_THINLTO_CACHE", "*",
      "the ThinLTO cache only acts with PSX_RUNTIME_IPO, which is off on Linux and macOS: no effect"),
-    ("CircuitBreakers", "ci", "windows", "PSX_THINLTO_CACHE", "*",
-     "the ThinLTO cache only acts with PSX_RUNTIME_IPO, which this CI check leaves off (see PSX_RUNTIME_IPO)"),
 ]
 
 
