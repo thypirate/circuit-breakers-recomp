@@ -5,15 +5,6 @@
 
 #include "psxrecomp_codegen_host.h"
 
-/* CB_KIT_CMAKE_OPTIONS: the flavor every player build gets, from packaging/kit/cmake_options.txt (CMakeLists.txt
- * writes the header; the Windows-only lines are in it when the launcher is built for Windows). */
-#include "cb_kit_cmake_options.h"
-
-static const char* const kRebuildCmakeExtra[] = {
-    CB_KIT_CMAKE_OPTIONS
-    NULL,
-};
-
 static const PsxrecompCodegenHostConfig kCodegenConfig = {
     .display_name = "Circuit Breakers",
     .project_root_env = "CIRCUITBREAKERSRECOMP_PROJECT_ROOT",
@@ -38,7 +29,8 @@ static const PsxrecompCodegenHostConfig kCodegenConfig = {
         "Uses your legal disc with the local psxrecomp SDK to generate "
         "BIOS + game C. Rebuild into build-release/, then relaunch this "
         "setup exe (it forwards to the product build).",
-    .rebuild_cmake_extra = kRebuildCmakeExtra,
+    /* The flavor every player build gets: the kit's options file, read by `rebuild` (its windows: lines on Windows). */
+    .rebuild_cmake_options_file = "packaging/kit/cmake_options.txt",
 };
 
 void psx_game_codegen_setup_apply(RecompLauncherCGameInfo* gi) {
