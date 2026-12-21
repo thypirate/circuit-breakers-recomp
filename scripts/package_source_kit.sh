@@ -173,6 +173,15 @@ rm -f "${STAGE}"/psxrecomp/runtime/tests/fixtures/memcards/*.mcd \
       "${STAGE}"/psxrecomp/runtime/tests/fixtures/memcards/*.mcr \
       "${STAGE}"/psxrecomp/runtime/tests/test_card_synth.mcd \
       "${STAGE}"/psxrecomp/runtime/tests/test_dir/card1.mcd
+# Not read by the kit's build or by the game, and the largest such files in the kit (about 8 MB compressed):
+# - recomp-ui's PS2 controller photograph. A PSX build stages only the psx console art (runtime.cmake: CONSOLE psx);
+#   the ps2 manifest entry is checked only by recomp-ui's standalone BUILD_TESTING suite
+#   (tests/asset_manifest_test.cmake), which the kit never configures. Its NOTICE.txt stays.
+# - the test suites of two vendored libraries: ELFIO is header-only and never configured, and fmt adds test/ only
+#   under FMT_TEST, which is off when fmt is a subproject (recompiler/CMakeLists.txt: add_subdirectory(lib/fmt)).
+# The framework-side alternative is export-ignore in psxrecomp's and recomp-ui's .gitattributes.
+rm -f "${STAGE}/recomp-ui/assets/consoles/ps2/img/pad_ps2.png"
+rm -rf "${STAGE}/psxrecomp/recompiler/lib/ELFIO/tests" "${STAGE}/psxrecomp/recompiler/lib/fmt/test"
 
 # --- Vendored dependency archives (verified against psxrecomp/third_party/deps.manifest). ---
 if [[ "${VENDOR}" == 1 ]]; then
@@ -238,7 +247,8 @@ case "${PLATFORM}" in
         fi
       done
       [[ -n "${KPY}" ]] || die "--kit-cache needs Python 3.9+ to check the emitters' stamp"
-      STAGE_DIGEST="$("${KPY}" -c "import sys; sys.path.insert(0, sys.argv[1] + '/psxrecomp'); from pathlib import Path; import psxrecomp_cli as c; print(c.emitter_source_digest(Path(sys.argv[1])))" "${STAGE}")"
+      # -B: the import below must not write __pycache__/*.pyc (one Python version's bytecode) into the staged kit.
+      STAGE_DIGEST="$("${KPY}" -B -c "import sys; sys.path.insert(0, sys.argv[1] + '/psxrecomp'); from pathlib import Path; import psxrecomp_cli as c; print(c.emitter_source_digest(Path(sys.argv[1])))" "${STAGE}")"
       [[ "${STAGE_DIGEST}" == "$(cinfo emitters_digest)" ]] \
         || die "${CINFO}: emitters were built from other framework sources (${STAGE_DIGEST:0:16} staged, $(cinfo emitters_digest | cut -c1-16) stamped)"
       [[ "$(tr -d '\r\n' < "${STAGE}/build-recompiler/psxrecomp-emitters.srcstamp")" == "${STAGE_DIGEST}" ]] \
