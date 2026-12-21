@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "cb_distance.h"
+#include "cb_env.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -374,11 +375,12 @@ static void reset(void) { s_between = s_armed = s_have_prev = s_short_wait = 0; 
 /* A state saved inside an in-between pass holds the blended scene: at most half a logic step older than the game's. */
 static void restored(void) { reset(); }
 static void apply(void) {
+    static int warned;
     char v[32];
     s_on = !(psx_mod_current_option_value("frame_rate", v, sizeof v) && !strcmp(v, "original"));
     const char* e = getenv("CB_60FPS");
     if (e && *e) s_on = *e != '0';
-    if ((e = getenv("CB_GPU_SCALE")) && *e) s_gpu_scale = (uint32_t)atoi(e);
+    (void)cb_env_uint("CB_GPU_SCALE", 1, 64, &s_gpu_scale, &warned); /* the range of psx_mod_set_gpu_time_scale */
 }
 static void activate(void) {
     if (!s_prev) { s_prev = malloc(RAM_BYTES); s_cur = malloc(RAM_BYTES); }
@@ -398,8 +400,8 @@ static int command(const char* args, char* reply, int cap) {
     if (args && !strcmp(args, "off")) s_on = 0;
     if (args && !strncmp(args, "trace ", 6)) snprintf(s_trace, sizeof s_trace, "%s", args + 6);
     if (args && !strcmp(args, "pace")) memset(s_pace, 0, sizeof s_pace);
-    return snprintf(reply, (size_t)cap, "{\"is_between\":%d,\"on\":%d,\"passes\":%llu,\"betweens\":%llu,\"cuts\":%llu,"
-                    "\"game\":[%u,%u,%u,%u,%u],\"between\":[%u,%u,%u,%u,%u]}", s_between, s_on, (unsigned long long)s_passes,
+    return snprintf(reply, (size_t)cap, "{\"is_between\":%d,\"on\":%d,\"gpu_scale\":%u,\"passes\":%llu,\"betweens\":%llu,\"cuts\":%llu,"
+                    "\"game\":[%u,%u,%u,%u,%u],\"between\":[%u,%u,%u,%u,%u]}", s_between, s_on, s_gpu_scale, (unsigned long long)s_passes,
                     (unsigned long long)s_betweens, (unsigned long long)s_cuts, s_pace[0][0], s_pace[0][1], s_pace[0][2],
                     s_pace[0][3], s_pace[0][4], s_pace[1][0], s_pace[1][1], s_pace[1][2], s_pace[1][3], s_pace[1][4]);
 }

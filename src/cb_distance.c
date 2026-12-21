@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "cb_distance.h"
+#include "cb_env.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -121,16 +122,16 @@ uint32_t cb_cells_place(uint32_t queued, uint32_t list) {
 uint32_t cb_cells_offset(uint32_t i) { return i && i < CELLS ? s_offset[i] : 0; }
 
 static int command(const char* args, char* reply, int cap) { /* test aid */
-    const int n = snprintf(reply, (size_t)cap, "{\"active\":%d,\"added\":%u,\"peak\":%u,\"cells\":%u,\"full\":%u,\"limit\":%d}",
-                           cb_distance_active(), added(), s_peak, s_most_cells, s_full, (int32_t)psx_mod_read_word(0xA6A54u));
+    const int n = snprintf(reply, (size_t)cap, "{\"active\":%d,\"far\":%u,\"added\":%u,\"peak\":%u,\"cells\":%u,\"full\":%u,\"limit\":%d}",
+                           cb_distance_active(), s_far, added(), s_peak, s_most_cells, s_full, (int32_t)psx_mod_read_word(0xA6A54u));
     if (args && !strcmp(args, "reset")) s_peak = s_most_cells = s_full = 0;
     return n;
 }
 static void apply(void) {
+    static int warned;
     char v[16];
-    const char* e = getenv("CB_VIEW");
     s_far = psx_mod_current_option_value("view_distance", v, sizeof v) && !strcmp(v, "original") ? 0 : FAR;
-    if (e && *e) s_far = (uint32_t)atoi(e) < FAR ? (uint32_t)atoi(e) : FAR;
+    (void)cb_env_uint("CB_VIEW", 0, FAR, &s_far, &warned); /* test run: added depth, 0 = original */
 }
 static void activate(void) {
     const uint32_t tables = 2u * PACKET_BYTES, cells = tables + 2u * OT2_ENTRIES * 4u;
