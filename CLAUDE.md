@@ -144,10 +144,12 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   `check_release_assets.sh` (the kits), `version.sh`, `smoke_boot.py` (boot test), `audit_exe.py` (no disc bytes in the
   exe). `.github/workflows/`: `release.yml`, `check-release.yml`. The scaffold's `package_release.sh`,
   `package_prebuilt_release.sh`, `packaging/release*` and `packaging/linux/` make prebuilt packages: not used.
-- The kit's build flavor is listed in four places that must stay equal: `codegen_setup.c`,
-  `packaging/kit/Build_From_Disc.cmd`, `packaging/kit/build_from_disc.sh` and `scripts/build_kit_cache.sh`. Link-time
-  optimisation (`-DPSX_RUNTIME_IPO=ON`) is in the Windows flavor only (`codegen_setup.c` under `_WIN32`, the `.cmd` and
-  the cache): Linux builds with the player's own compiler, and no test builds the game code there.
+- The kit's build flavor (the cmake options of every player build) is in one file, `packaging/kit/cmake_options.txt`.
+  `Build_From_Disc.cmd`, `build_from_disc.sh`, `scripts/build_kit_cache.sh`, the CI compile check in `release.yml` and
+  the setup launcher's wizard (`codegen_setup.c`, through a header `CMakeLists.txt` writes) all read it.
+  Link-time optimisation (`windows: -DPSX_RUNTIME_IPO=ON`) is in the Windows flavor only: Linux builds with the
+  player's own compiler, and no test builds the game code there. `scripts/check_kit_options.py` fails when a path's
+  effective options drift; run it after touching any of them.
 - `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump
   (`psxrecomp/tools/ci/record_pins.sh`).
 
