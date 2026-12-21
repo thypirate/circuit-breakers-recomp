@@ -150,8 +150,6 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   Link-time optimisation (`windows: -DPSX_RUNTIME_IPO=ON`) is in the Windows flavor only: Linux builds with the
   player's own compiler, and no test builds the game code there. `scripts/check_kit_options.py` fails when a path's
   effective options drift; run it after touching any of them.
-- `framework_pins.txt`: a record of the submodule commits. Refresh it after every bump
-  (`psxrecomp/tools/ci/record_pins.sh`).
 
 ## Rules
 
@@ -192,5 +190,6 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   `../_syphon-filter-1-recomp`, `../_syphon-filter-2-recomp` and
   `../_syphon-filter-3-recomp/syphon-filter-3-recomp`. Port the approach, then find every hook site in this game from
   its own code.
-- Bump a submodule deliberately, record why in `scratchpad.md`, and refresh `framework_pins.txt`.
+- Bump a submodule deliberately and record why in `scratchpad.md`. The submodule pointers are the only record of the
+  framework commits; `scripts/package_source_kit.sh` refuses a submodule checked out elsewhere.
 - Python that reads disc data runs with `-I`; extractor output goes in `analysis/`, never next to scripts.

@@ -223,11 +223,6 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # framework_pins.txt must name the commits the submodules are checked out at: a stale list fails the release.
-      - name: Check framework pins
-        shell: bash
-        run: bash psxrecomp/tools/ci/verify_pins.sh
-
       # Belt and braces on top of the packer's own gates: nothing disc-derived may even be tracked.
       - name: Refuse tracked game data
         shell: bash
@@ -237,7 +232,6 @@ jobs:
           if [[ -n "${bad}" ]]; then
             echo "::error::disc-derived or private files are tracked:"; echo "${bad}"; exit 1
           fi
-          bash psxrecomp/tools/ci/record_pins.sh || true
 
       - name: Cache vendored dependency archives
         uses: actions/cache@v4
