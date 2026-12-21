@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "cb_ram.h"
 #include "cpu_state.h"
 #include "mod_plugins.h"
 
@@ -22,7 +23,6 @@ void psx_hle_gte_execute(struct CPUState* cpu, uint32_t command);
 uint32_t cb_packet_room(void); /* cb_distance.c */
 int cb_smooth_between(void); /* cb_smooth.c: this picture is an in-between */
 
-#define G_PAGE 0xA6674u        /* u8: pause and other pages, the weather stands still */
 #define G_CLOCK 0xA692Cu
 #define PLACE 0xBF5B4u         /* 32 x s16 x, then y, then height */
 #define CORNER 0x1D1724u       /* 32 x s16: upper corners of the last picture: left x, right x (each 64 bytes), left y, right y */
@@ -97,7 +97,7 @@ static void side_drops(struct CPUState* cpu, uint32_t address) {
     (void)address;
     const uint8_t* ram = memory_get_ram_ptr();
     const uint32_t sp = cpu->gpr[29], clock = psx_mod_read_word(G_CLOCK);
-    const int between = cb_smooth_between(), still = ram[G_PAGE] != 0;
+    const int between = cb_smooth_between(), still = ram[G_PAGE] != 0; /* pages: the weather stands still */
     const int step = (int)psx_mod_read_word(sp + 72u), length = (int)psx_mod_read_word(sp + 80u);
     if (!between) {
         if (!margin() || clock - s_clock > 8u) memset(s_drop, 0, sizeof s_drop); /* another race or a loaded state */
