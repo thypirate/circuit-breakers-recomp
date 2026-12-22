@@ -33,7 +33,7 @@ The build carries its version as the runtime's `PSX_GAME_VERSION`, and each kit 
 
 - Commit everything the release should contain: a kit holds only what is committed (see `--allow-dirty` below).
 - Push the framework fork first if `psxrecomp/` points at a new commit
-  (`git -C psxrecomp push origin feat/input-schedule`), and the launcher fork if `recomp-ui/` moved; then push
+  (`git -C psxrecomp push origin main`), and the launcher fork if `recomp-ui/` moved; then push
   `main`. The kits are made from what is on GitHub.
 - Check the version: `scripts/version.sh` (see "Versions"). Nothing to bump by hand.
 - In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` with that version. Its text becomes the
