@@ -8,7 +8,7 @@ current task come before both.
 
 A static-recompilation port of **Circuit Breakers (USA)** (one disc: SLUS-00697) on
 [PSXRecomp](https://github.com/mstan/psxrecomp) (PolyForm Noncommercial 1.0.0). The framework is the `psxrecomp/`
-submodule on the owner's fork `thypirate/psxrecomp`, branch `feat/input-schedule`. The Porsche Challenge and Syphon
+submodule on the owner's fork `thypirate/psxrecomp`, branch `main`. The Porsche Challenge and Syphon
 Filter ports are the reference for framework, feature and packaging work, but they use other engines: none of their
 addresses or byte patterns apply here.
 

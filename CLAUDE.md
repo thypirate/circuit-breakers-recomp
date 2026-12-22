@@ -18,7 +18,7 @@ It uses another engine than the Syphon Filter ports (`thypirate/syphon-filter-1-
 Porsche Challenge (`thypirate/porsche-challenge-recomp`). Their framework work, build recipe, launcher and release
 process carry over; their hook sites, byte patterns and addresses do not. The layout is PSXRecomp's New Project Layout:
 game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
-`feat/input-schedule`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
+`main`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
 Status (2026-12-20): **ready for release**; v0.1.0 is due on 2026-12-21. Playable on Windows. The user tested all
 courses (16 race and 16 battle, each also reversed) and the final v0.1.0 Windows kit (built with link-time
@@ -160,7 +160,7 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
 - **Framework rules apply** (`psxrecomp/CLAUDE.md`): faithful core over per-game hacks, no printf debugging or log
   files (use the debug server), unknown is acceptable, guessing is not. `psxrecomp/AGENTS.md` (Beads, `F:/` paths)
   is the upstream author's machine setup and does not apply here. Framework fixes go only to the fork
-  `thypirate/psxrecomp`, on their own branch with a PR into `feat/input-schedule`, never upstream, never as patch files
+  `thypirate/psxrecomp`, on their own branch with a PR into `main`, never upstream, never as patch files
   here.
 - **Evidence over inference.** A finding cites an address plus a debug-server observation or a disassembly
   reference; mark each line O (observed) or I (inferred). Anything else is an open question.
