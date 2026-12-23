@@ -1,0 +1,22 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Circuit Breakers Recompiled",
+  "repo": "thypirate/circuit-breakers-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Circuit Breakers disc (USA, SLUS-00697): pick the .cue file, with all nine .bin files beside it, or a .chd.",
+      "help": "The build checks the dump's checksum and its eight music tracks, and refuses other versions.",
+      "formats": [{ "type": "file", "extensions": ["cue", "chd"] }],
+      "check": { "ids": ["SLUS-00697"] },
+      "dumps": [{ "name": "USA", "size": 67532976, "crc32": "af52e80e" }]
+    }
+  ],
+  "start": {
+    "program": ["CircuitBreakers.exe", "build-release/play.sh"],
+    "args": ["--disc", "{input:game}"]
+  },
+  "saves": ["{install}/build-release/saves/*.mcd"]
+}
