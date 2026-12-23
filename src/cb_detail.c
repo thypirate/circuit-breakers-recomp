@@ -15,6 +15,8 @@
 
 #define ID "cb.detail"
 
+int32_t cb_smooth_turn_part(void); /* cb_smooth.c: in an in-between picture, the part of a step the car has turned */
+
 static int s_full;
 
 /* Each of the two draw buffers holds 142,500 bytes and the game does not check for a full one. The course is in it before
@@ -63,7 +65,8 @@ static void turning_wheels(struct CPUState* cpu, uint32_t a) { /* 0x6BDBC: the b
     psx_mod_write_word(car + 20u, cpu->gpr[18]);
     psx_mod_write_word(car + 24u, cpu->gpr[20]);
     psx_mod_write_word(car + 28u, cpu->gpr[21] + ((cpu->gpr[23] - height) << 12));
-    psx_mod_write_half(car + 158u, (uint16_t)((psx_mod_read_word(G_CLOCK) << 3) & 4095u));
+    /* the body's angle (0x6BAE8), also in an in-between picture */
+    psx_mod_write_half(car + 158u, (uint16_t)(((psx_mod_read_word(G_CLOCK) << 3) + (uint32_t)cb_smooth_turn_part()) & 4095u));
     psx_mod_write_word(G_COURSE_KIND, 0);
     cpu->gpr[29] = sp - 32u;
     psx_mod_write_word(sp - 32u + 16u, type); /* fifth argument */

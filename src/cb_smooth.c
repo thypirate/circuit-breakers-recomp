@@ -349,8 +349,47 @@ static void ripple_t0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between
 static void ripple_a1(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[5] += (uint32_t)(s_clock_part >> 6); }
 static void sway_s0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[16] += (uint32_t)(s_clock_part >> 2); }
 
-/* The turning cars of the car room: the register holds clock << 3 (1/4096 turns). */
-static void turn_v0(struct CPUState* cpu, uint32_t a) { (void)a; if (s_between) cpu->gpr[2] += (uint32_t)(s_clock_part >> 5); }
+/* The turning cars of the car room: the register holds clock << 3 (1/4096 turns). cb_detail.c turns their wheels too. */
+int32_t cb_smooth_turn_part(void) { return s_between ? s_clock_part >> 5 : 0; }
+static void turn_v0(struct CPUState* cpu, uint32_t a) { (void)a; cpu->gpr[2] += (uint32_t)cb_smooth_turn_part(); }
+
+/* Spinning wheels: each car draw scrambles the wheel angle of its model (+88) by the speed, so a wheel never turns smoothly
+ * and the angle jumps with every picture. An in-between picture would scramble it once more, to an angle the game never
+ * shows, and the wheels change shape 60 times a second. Cars of one type share the model, and each car steps it, so each
+ * car keeps the angle it was drawn with in the game's last picture. */
+#define G_MODELS 0xA6A8Cu
+#define MODEL_SPIN 88u
+static struct { uint64_t pass; uint32_t spin; } s_spin[8];
+static void spin(struct CPUState* cpu, uint32_t a) { /* 0x1F798: the angle is stepped; $s5 = car, $s4 = car type */
+    (void)a;
+    const uint32_t car = cpu->gpr[21], model = psx_mod_read_word(G_MODELS + cpu->gpr[20] * 4u) + MODEL_SPIN;
+    if (car >= 8u) return;
+    if (!s_between) { s_spin[car].pass = s_passes; s_spin[car].spin = psx_mod_read_word(model); }
+    else if (s_spin[car].pass + 1u == s_passes) psx_mod_write_word(model, s_spin[car].spin);
+}
+/* Steering: the car draw also turns the front wheels (+320) by 60 toward the stick (+316: -56, 0, 56), at most 360
+ * (0x1F798-0x1F840). Blended halfway and then stepped once more, an in-between would turn them too far. After the step
+ * it takes the middle of what the game draws in the picture before and in the next. */
+#define STEER 320u
+#define STEER_INPUT 316u
+static int32_t steer_step(const uint8_t* m, uint32_t car) { /* the draw's step, on a kept state */
+    int32_t v = rds32(m, car + STEER);
+    const int32_t in = rds32(m, car + STEER_INPUT);
+    if (in == 56) v += 60;
+    if (in == -56) v -= 60;
+    if (in == 0) {
+        if (v > 0) v -= 60;
+        if (v < 0) v += 60;
+    }
+    return v > 360 ? 360 : v < -360 ? -360 : v;
+}
+static void steer(struct CPUState* cpu, uint32_t a) { /* 0x1F844: the step is done; $s2 = car record */
+    (void)a;
+    if (!s_between) return;
+    const uint32_t car = cpu->gpr[18] & 0x1FFFFFu;
+    if (car < CAR(0) || car >= CAR(8)) return;
+    psx_mod_write_word(car + STEER, (uint32_t)mix(steer_step(s_prev, car), steer_step(s_cur, car)));
+}
 /* Course select: the ring of discs turns by a table, and the middle course changes on the way. The angle of a disc is
  * s2 + 512 * (course - s1), so this is what moves evenly: half of it back toward the picture before. */
 static void ring(struct CPUState* cpu, uint32_t a) {
@@ -428,6 +467,8 @@ PSX_MOD_CONSTRUCTOR(cb_register_smooth) {
     (void)psx_mod_register_instruction_plugin(ID, 0x7466Cu, 0x1040001Bu, parity_v0);
     (void)psx_mod_register_instruction_plugin(ID, 0x746C4u, 0x10400005u, parity_v0);
     (void)psx_mod_register_instruction_plugin(ID, 0x1F760u, 0x000310C0u, parity_v1); /* spinning wheels */
+    (void)psx_mod_register_instruction_plugin(ID, 0x1F798u, 0x8E43013Cu, spin);
+    (void)psx_mod_register_instruction_plugin(ID, 0x1F844u, 0x34020400u, steer);
     for (size_t i = 0; i < sizeof SKIP / sizeof SKIP[0]; i++)
         (void)psx_mod_register_function_filter_plugin(ID, SKIP[i], skip_between);
 }
