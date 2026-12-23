@@ -15,7 +15,7 @@
     }
   ],
   "start": {
-    "program": ["CircuitBreakers.exe", "build-release/play.sh"],
+    "program": ["CircuitBreakers.exe", "play.sh"],
     "args": ["--disc", "{input:game}"]
   },
   "saves": ["{install}/build-release/saves/*.mcd"]

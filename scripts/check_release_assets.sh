@@ -46,6 +46,14 @@ for k in "${kits[@]}"; do
       grep -qE "^[^/]+/${need//./\\.}$" "${LIST}" || err "${k}: no ${need} at the kit root"
     done
   fi
+  # RecompLauncher starts the first program in recomplauncher.json's start.program that suits the system, from the
+  # kit root: CircuitBreakers.exe on Windows, play.sh on Linux and macOS.
+  grep -qE '^[^/]+/recomplauncher\.json$' "${LIST}" || err "${k}: no recomplauncher.json at the kit root"
+  if [[ "${k}" == *-linux-x64-build-kit.tar.gz || "${k}" == *-macos-universal-build-kit.zip ]]; then
+    for need in play.sh build_from_disc.sh; do
+      grep -qE "^[^/]+/${need//./\\.}$" "${LIST}" || err "${k}: no ${need} at the kit root"
+    done
+  fi
   # The framework's own tools ship as .exe (tcc, python, the recompiler); the game never may.
   if grep -iE '(^|/)CircuitBreakers_Recompiled(\.exe)?$' "${LIST}"; then err "${k} holds a built game"; fi
   if grep -iE '^[^/]+/(generated|disc|bios|saves|evidence|analysis|prepared_disc)/|\.(cue|iso|img|chd|ccd|sub|mcd|mcr|car|mp4|pst|psxrpl)$|(^|/)SCPH[^/]*\.(bin|c|h)$|(^|/)SCPH[0-9]*_(full|dispatch)[^/]*\.c$|_full_[0-9]+\.c$|(^|/)overlays_static[^/]*\.c$' "${LIST}" \
