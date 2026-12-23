@@ -9,6 +9,14 @@ the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the
 Settings written as `CB_...=value` are environment variables for test runs. Players set the same options in the
 launcher.
 
+## [0.1.2] - 2026-12-23
+
+### Fixed
+
+- **RecompLauncher save backups.** The profile now points at the folder the game really writes memory cards to,
+  `saves/` at the top of the kit, not `build-release/saves/`. `BUILD_FROM_DISC.txt` and `build_from_disc.sh` named the
+  wrong folder too.
+
 ## [0.1.1] - 2026-12-23
 
 ### Fixed
