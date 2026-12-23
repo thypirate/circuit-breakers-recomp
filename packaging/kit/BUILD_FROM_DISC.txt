@@ -77,10 +77,10 @@ Cover art: none is included. To show your own in the launcher, put a PNG,
 JPG or TGA image in build-release/artwork/SLUS-00697/. A file with "front"
 in its name is shown first.
 
-Saves and settings live in build-release/. Keep that folder when you move to
-a newer kit: copy saves/ and settings across, or build the new kit and copy
-your old build-release/saves into it. Save states only load in the exact
-build that made them; memory card saves always carry over.
+Memory cards and save states live in saves/ in this folder; settings live in
+build-release/. When you move to a newer kit, build the new kit and copy your
+old saves/ folder into it. Save states only load in the exact build that made
+them; memory card saves always carry over.
 
 The build copies your dump into disc/ (about 330 MB), and the game plays from
 that copy.
