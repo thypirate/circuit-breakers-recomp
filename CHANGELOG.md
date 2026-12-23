@@ -9,6 +9,14 @@ the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the
 Settings written as `CB_...=value` are environment variables for test runs. Players set the same options in the
 launcher.
 
+## [0.1.1] - 2026-12-23
+
+### Fixed
+
+- **RecompLauncher on Linux and macOS.** The launcher could not start the game from the Linux and macOS kits: their
+  start program, `build-release/play.sh`, only exists after a build. Those kits now have `play.sh` at the top. It
+  builds the game from your disc on its first start (10 to 30 minutes), then plays; later starts play at once.
+
 ## [0.1.0] - 2026-12-23
 
 The first release.
