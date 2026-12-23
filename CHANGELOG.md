@@ -38,6 +38,8 @@ The first release.
   gives the original digital pad.
 - **Button remapping** for keyboard and gamepads, in the launcher.
 - **First pad pressed is Player 1.** With no pad picked for Player 1 in the launcher, the pad you press first plays.
+- **RecompLauncher profile.** Each kit has a `recomplauncher.json`, so RecompLauncher can ask for your disc, start
+  the game and find your memory card saves.
 
 ### Known issues
 
