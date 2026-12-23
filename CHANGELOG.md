@@ -9,7 +9,7 @@ the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the
 Settings written as `CB_...=value` are environment variables for test runs. Players set the same options in the
 launcher.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-23
 
 The first release.
 
@@ -37,6 +37,7 @@ The first release.
   steers, the right trigger accelerates, the left trigger brakes, LB changes the weapon and RB uses it. `CB_CONTROLS=0`
   gives the original digital pad.
 - **Button remapping** for keyboard and gamepads, in the launcher.
+- **First pad pressed is Player 1.** With no pad picked for Player 1 in the launcher, the pad you press first plays.
 
 ### Known issues
 
