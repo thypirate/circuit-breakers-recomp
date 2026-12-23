@@ -152,36 +152,12 @@ static int command(const char* args, char* reply, int cap) {
     return n;
 }
 
-static void side_fill_activate(void) {
-    static const struct { const char* name; int mode; } modes[] = {
-        { "black", PSX_MOD_SIDE_FILL_BLACK }, { "mirror", PSX_MOD_SIDE_FILL_MIRROR },
-        { "stretch", PSX_MOD_SIDE_FILL_STRETCH }, { "repeat", PSX_MOD_SIDE_FILL_REPEAT },
-    };
-    char choice[16];
-    const char* fill = getenv("CB_SIDE_FILL");
-    if (!fill || !*fill) {
-        if (!psx_mod_current_option_value("side_fill", choice, sizeof choice)) return;
-        fill = choice;
-    }
-    for (size_t i = 0; i < sizeof modes / sizeof modes[0]; i++)
-        if (strcmp(fill, modes[i].name) == 0) { (void)psx_mod_set_side_fill(modes[i].mode); return; }
-}
+/* The framework reads options aspect (CB_WIDESCREEN; 4:3 is the original view) and side_fill (CB_SIDE_FILL). */
 static void activate(void) {
-    const char* aspect = getenv("CB_WIDESCREEN");
-    char choice[16];
-    unsigned num = 16, den = 9;
-    if (!aspect || !*aspect) {
-        if (!psx_mod_current_option_value("aspect", choice, sizeof choice)) return;
-        aspect = choice;
-    }
-    const int fit = !strcmp(aspect, "fit");
-    if (!fit && sscanf(aspect, "%u%*[_:]%u", &num, &den) != 2) return;
-    if (!num || !den || (uint64_t)num * 3u == (uint64_t)den * 4u) return; /* 4:3 is the original view */
-    if ((uint64_t)num * 9u > (uint64_t)den * 21u) { num = 21u; den = 9u; }
-    if (!psx_mod_set_fixed_display_aspect(num, den)) return;
-    if (fit) (void)psx_mod_set_adaptive_display_aspect(21u, 9u);
-    side_fill_activate();
-    fprintf(stdout, "cb: widescreen %u:%u%s\n", num, den, fit ? " (fit to window, up to 21:9)" : "");
+    PSXModWidescreenChoice ws;
+    if (!psx_mod_apply_widescreen_options("CB_WIDESCREEN", "CB_SIDE_FILL", NULL, &ws)) return;
+    fprintf(stdout, "cb: widescreen %u:%u%s\n", (unsigned)ws.num, (unsigned)ws.den,
+            ws.fit ? " (fit to window, up to 21:9)" : "");
     fflush(stdout);
 }
 

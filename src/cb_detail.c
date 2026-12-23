@@ -86,10 +86,7 @@ static int command(const char* args, char* reply, int cap) {
     return snprintf(reply, (size_t)cap, "{\"full\":%d,\"kept\":%u,\"turning\":%u}", s_full, s_kept, s_turning);
 }
 static void apply(void) {
-    char v[16];
-    const char* e = getenv("CB_CAR_DETAIL");
-    s_full = !(psx_mod_current_option_value("car_detail", v, sizeof v) && !strcmp(v, "original"));
-    if (e && *e) s_full = *e != '0';
+    s_full = psx_mod_option_bool(!psx_mod_option_is("car_detail", "original"), "CB_CAR_DETAIL");
 }
 static void activate(void) {
     apply();
