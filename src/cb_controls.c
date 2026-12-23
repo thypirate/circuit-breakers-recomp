@@ -138,10 +138,9 @@ static void pads_read(struct CPUState* cpu, uint32_t a) {
 static void apply(void) {
     static const PSXModPadTransform T = {sizeof T, PSX_MOD_PAD_TYPE_BIT(PSX_MOD_PAD_DIGITAL) | PSX_MOD_PAD_TYPE_BIT(PSX_MOD_PAD_DUALSHOCK),
                                          PSX_MOD_PAD_DUALSHOCK, transform};
-    char v[16];
     const char* e = getenv("CB_CONTROLS");
-    s_modern = !(psx_mod_current_option_value("controls", v, sizeof v) && !strcmp(v, "original"));
-    s_small = psx_mod_current_option_value("stick", v, sizeof v) && !strcmp(v, "small");
+    s_modern = !psx_mod_option_is("controls", "original");
+    s_small = psx_mod_option_is("stick", "small");
     if (e && *e) { s_modern = *e != '0'; s_small = *e == '2'; }
     for (uint32_t p = 0; p < 4u; p++) (void)psx_mod_set_pad_transform(p, s_modern ? &T : NULL);
     sio_set_multitap_analog(s_modern); /* players 2 to 4 are on the multitap; the game reads analog pads there too */

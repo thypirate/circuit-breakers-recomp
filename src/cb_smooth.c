@@ -413,10 +413,7 @@ static void reset(void) { s_between = s_armed = s_have_prev = s_short_wait = 0; 
 static void restored(void) { reset(); }
 static void apply(void) {
     static int warned;
-    char v[32];
-    s_on = !(psx_mod_current_option_value("frame_rate", v, sizeof v) && !strcmp(v, "original"));
-    const char* e = getenv("CB_60FPS");
-    if (e && *e) s_on = *e != '0';
+    s_on = psx_mod_option_bool(!psx_mod_option_is("frame_rate", "original"), "CB_60FPS");
     (void)cb_env_uint("CB_GPU_SCALE", 1, 64, &s_gpu_scale, &warned); /* the range of psx_mod_set_gpu_time_scale */
 }
 static void activate(void) {

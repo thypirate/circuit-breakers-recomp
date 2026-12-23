@@ -128,8 +128,7 @@ static int command(const char* args, char* reply, int cap) { /* test aid */
 }
 static void apply(void) {
     static int warned;
-    char v[16];
-    s_far = psx_mod_current_option_value("view_distance", v, sizeof v) && !strcmp(v, "original") ? 0 : FAR;
+    s_far = psx_mod_option_is("view_distance", "original") ? 0 : FAR;
     (void)cb_env_uint("CB_VIEW", 0, FAR, &s_far, &warned); /* test run: added depth, 0 = original */
 }
 static void activate(void) {

@@ -9,6 +9,18 @@ the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the
 Settings written as `CB_...=value` are environment variables for test runs. Players set the same options in the
 launcher.
 
+## [Unreleased]
+
+### Changed
+
+- **Framework updated to PSXRecomp a200c8eac.** When the game writes the same display mode again (most games do it
+  every frame), the renderer no longer stops to wait for the game. The setup program can build the game without a
+  window (`--prepare`), for RecompLauncher. Test runs: injected debug input now hands Player 1 back as a neutral pad
+  when it ends, so a held direction no longer carries into a savestate.
+
+- **Options are read with the framework's helpers.** The game reads its launcher options through PSXRecomp's shared
+  option helpers instead of its own copies of the same code. Every option does what it did before.
+
 ## [0.1.2] - 2026-12-23
 
 ### Fixed
