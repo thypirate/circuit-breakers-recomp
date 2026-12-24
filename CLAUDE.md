@@ -142,7 +142,8 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   rules in `assets/ICON_SOURCE.md`.
 - `docs/RELEASING.md`, `CHANGELOG.md`: versions, kit build and release steps. `packaging/kit/`, `packaging/windows/`:
   what a player gets. `scripts/`: `build_setup_host.sh`, `package_source_kit.sh`, `build_kit_cache.sh` and
-  `check_release_assets.sh` (the kits), `version.sh`, `smoke_boot.py` (boot test), `audit_exe.py` (no disc bytes in the
+  `check_release_assets.sh` (the kits), `smoke_boot.py` (boot test; the test itself is `port-common/tools/smoke_boot.py`),
+  `port-common/tools/audit_exe.py` (no disc bytes in the
   exe). `.github/workflows/`: `release.yml`, `check-release.yml`. The scaffold's `package_release.sh`,
   `package_prebuilt_release.sh`, `packaging/release*` and `packaging/linux/` make prebuilt packages: not used.
 - The kit's build flavor (the cmake options of every player build) is in one file, `packaging/kit/cmake_options.txt`.
