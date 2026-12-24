@@ -56,25 +56,10 @@ if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
     set(PSX_PRELOADED_MODS "NONE")
 endif()
 
-# Release version: scripts/version.sh (SemVer from the commit subjects, docs/RELEASING.md) when git can run it,
-# else the VERSION file (source kits without .git). The framework takes it as the VERSION_FILE: a Release build
-# without -DPSX_GAME_VERSION uses it, and a PSX_GAME_VERSION that differs from it (a sticky cache) is warned about.
+# Release version: the VERSION file, the only version source (docs/RELEASING.md, "Versions"). The framework takes
+# it as the VERSION_FILE: a Release build without -DPSX_GAME_VERSION uses it, and a PSX_GAME_VERSION that differs
+# from it (a sticky cache) is warned about.
 set(_CB_VERSION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
-if(WIN32)
-    find_program(CB_BASH bash PATHS "$ENV{ProgramFiles}/Git/bin" NO_DEFAULT_PATH)
-endif()
-find_program(CB_BASH bash)
-# Not System32's bash.exe: that is WSL, which has no view of this checkout's git.
-if(CB_BASH AND NOT CB_BASH MATCHES "[Ss]ystem32" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
-    execute_process(COMMAND "${CB_BASH}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/version.sh"
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        OUTPUT_VARIABLE _cb_version OUTPUT_STRIP_TRAILING_WHITESPACE
-        RESULT_VARIABLE _cb_version_rc ERROR_QUIET)
-    if(_cb_version_rc EQUAL 0 AND _cb_version MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
-        set(_CB_VERSION_FILE "${CMAKE_CURRENT_BINARY_DIR}/cb_version.txt")
-        file(WRITE "${_CB_VERSION_FILE}" "${_cb_version}\n")
-    endif()
-endif()
 
 set(_CB_SETUP_ARGS "")
 if(CB_SETUP_HOST)
