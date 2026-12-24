@@ -6,6 +6,13 @@ A release is the **build kits** for Windows, Linux and macOS: the sources at one
 `.github/workflows/check-release.yml` then checks what was published. The tooling is ported from Porsche Challenge.
 Circuit Breakers is one disc (USA, SLUS-00697) with nine tracks: one data track and eight music tracks.
 
+The pipeline is shared with the other ports: `release.yml` and `check-release.yml` call the reusable workflows in
+`port-common/` (thypirate/psx-port-common, `.github/workflows/kit-release.yml` and `kit-check-release.yml`, pinned
+to the commit the `port-common/` submodule pins), and the `scripts/` named here run `port-common/kit/`. This port
+keeps only its values, in `packaging/port.env` (`port-common/kit/README.md` lists the keys), and its own
+`packaging/kit/BUILD_FROM_DISC.txt` and `cmake_options.txt`. A change to the pipeline itself goes to
+psx-port-common first, then a `port-common` bump here.
+
 No prebuilt game is ever published. A built game (`build-win/`, or `build-release/` in a kit) holds the game's code,
 translated to C and compiled, so it stays on the machine it was built on.
 
