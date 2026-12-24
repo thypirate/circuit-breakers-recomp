@@ -18,7 +18,7 @@ It uses another engine than the Syphon Filter ports (`thypirate/syphon-filter-1-
 Porsche Challenge (`thypirate/porsche-challenge-recomp`). Their framework work, build recipe, launcher and release
 process carry over; their hook sites, byte patterns and addresses do not. The layout is PSXRecomp's New Project Layout:
 game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
-`main`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
+`main`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `master`.
 
 Status (2026-12-23): **v0.1.0 published**, the first release (build kits only, tag on main 38486b5). Playable on
 Windows. The user tested all courses (16 race and 16 battle, each also reversed) and the Windows kit (built with

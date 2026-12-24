@@ -13,7 +13,7 @@ project(CircuitBreakersRecomp LANGUAGES C CXX)
 
 # --- Opt-in product surfaces (OFF by default in the framework) -------------
 # The shared recomp-ui Dear ImGui launcher is where players pick the disc, the BIOS and their settings. It is
-# built from the recomp-ui checkout at the repo root (submodule: the fork thypirate/recomp-ui, branch feat/smaa,
+# built from the recomp-ui checkout at the repo root (submodule: the fork thypirate/recomp-ui, branch master,
 # same commit as the other ports), or from -DRECOMP_UI_ROOT=<checkout>. Without one the game boots
 # straight in and settings come only from game.toml, settings.toml and env vars.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/recomp_ui.cmake" OR
