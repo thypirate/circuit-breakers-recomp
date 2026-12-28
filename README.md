@@ -157,6 +157,8 @@ derived from one may be committed; releases run on the bundled MIT OpenBIOS.
   fork.
 - **[recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui)**: the launcher, used through the
   [thypirate/recomp-ui](https://github.com/thypirate/recomp-ui) fork.
+- **[Oxanium](https://github.com/sevmeyer/oxanium)** by the Oxanium Project Authors (SIL Open Font License 1.1): the font
+  of the in-game menu, the save states screen and the launcher.
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux)** from the PCSX-Redux project: the free PS1 BIOS
   bundled with releases.
 - **[Beetle PSX](https://github.com/libretro/beetle-psx-libretro)** (Mednafen): the reference emulator the
