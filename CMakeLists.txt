@@ -95,6 +95,7 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_FULL_GLOB "generated/SLUS_006.97_full_*.c"
     # Our own feature code, one file per package in mods/preloaded/packages/.
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_smooth.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_game_menu.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_widescreen.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_weather.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_detail.c"
@@ -116,3 +117,8 @@ foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
             VERBATIM)
     endif()
 endforeach()
+
+# The in-game menu's drawing, kept in the shared code (port-common/menu, MIT; the font is Oxanium, SIL OFL).
+# src/cb_game_menu.c hands it to recomp-ui, which keeps the rows, the input and the settings.
+include("${CMAKE_CURRENT_SOURCE_DIR}/port-common/cmake/menu.cmake")
+psx_port_add_menu_look(psx-runtime circuit_breakers oxanium_semibold oxanium_extrabold)
