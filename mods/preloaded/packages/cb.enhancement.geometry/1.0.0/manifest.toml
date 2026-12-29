@@ -3,7 +3,7 @@ id = "cb.enhancement.geometry"
 version = "1.0.0"
 name = "Steady Geometry"
 author = "circuit-breakers-recomp"
-description = "Keeps the exact place and depth of every point, so roads, walls and cars do not wobble and textures stay straight, also in the underwater courses. PSX_GEOMETRY_CORRECTION=0 and PSX_PERSPECTIVE_TEXTURING=0 turn it off for a test run."
+description = "Keeps the exact place and depth of every point, so roads, walls and cars do not wobble and textures stay straight, also in the underwater courses."
 resolver = "declarative"
 save_compatibility = "shared"
 

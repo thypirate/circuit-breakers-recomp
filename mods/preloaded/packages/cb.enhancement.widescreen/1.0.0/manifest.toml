@@ -3,7 +3,7 @@ id = "cb.enhancement.widescreen"
 version = "1.0.0"
 name = "Widescreen"
 author = "circuit-breakers-recomp"
-description = "Wider races and menus, up to 21:9. The intro and logo screens stay 4:3. CB_WIDESCREEN=16:9, 21:9, 4:3 or fit overrides the option for a test run; CB_SIDE_FILL=black, mirror, stretch or repeat overrides the side bars."
+description = "Wider races and menus, up to 21:9. The intro and logo screens stay 4:3."
 resolver = "declarative"
 save_compatibility = "shared"
 

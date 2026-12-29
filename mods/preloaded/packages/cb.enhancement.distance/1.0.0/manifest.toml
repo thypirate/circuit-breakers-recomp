@@ -3,7 +3,7 @@ id = "cb.enhancement.distance"
 version = "1.0.0"
 name = "View Distance"
 author = "circuit-breakers-recomp"
-description = "Shows the course, cars and objects about twice as far in races, before they fade into the sky. CB_VIEW=800 (or 0) overrides the choice for a test run."
+description = "Shows the course, cars and objects about twice as far in races, before they fade into the sky."
 resolver = "declarative"
 save_compatibility = "shared"
 

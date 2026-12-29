@@ -114,7 +114,7 @@ first.
 ```text
 circuit-breakers-recomp/
 ├── game.toml, game_options.toml   title config: disc identity, video defaults, options
-├── symbols.toml, psx_symbols.h    names of identified game routines and addresses
+├── symbols.toml                   names of identified game routines and addresses
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── src/                           feature code, one file per package
@@ -122,8 +122,8 @@ circuit-breakers-recomp/
 ├── assets/                        the app icon and the README screenshot
 ├── packaging/                     build kit scripts and player instructions
 ├── scripts/                       build kit, version, boot test and exe check scripts
-├── docs/RELEASING.md              how a release is made
-├── tools/                         symbol sync, app icon drawing (tools/icon, see assets/ICON_SOURCE.md)
+├── docs/                          RELEASING.md (how a release is made), TESTING.md (test variables)
+├── tools/                         app icon drawing (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
 ├── CHANGELOG.md                   changes per release
