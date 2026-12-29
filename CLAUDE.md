@@ -103,30 +103,12 @@ build-win/CircuitBreakers_Recompiled.exe
 ## Beetle PSX reference
 
 `psx-beetle` (Beetle PSX standalone with the framework's hook patches) runs the same disc with the same JSON debug
-protocol. This port has its own patched copy in `analysis/oracle/beetle-psx-src` (gitignored):
-`libretro/beetle-psx-libretro` at 5759277b plus the framework's 7 `psxrecomp/docs/beetle_*.patch` hooks, applied in the
-order of `psxrecomp/docs/beetle-linux.md` (any other order fails). `psxrecomp/beetle-psx` is a junction to it. Remove
-that junction with `rmdir` before deleting the checkout around it, or the delete goes through it.
+protocol. `port-common/docs/BEETLE_ON_WINDOWS.md` says how to build and run it, muted and without a window. This port's
+values: `--disc "disc/Circuit Breakers (USA).cue" --port 4803`.
+Its source copy is `analysis/oracle/beetle-psx-src`; never build into another port's copy. Beetle ignores `quit`, so
+stop the process you started. Don't fall back to another emulator.
 
-```bash
-source ~/.local/share/retcomm/toolchains/cmake-clang-v1/latest/env.sh
-# once, in analysis/oracle/beetle-psx-src: the static archive comes out named .dll on mingw
-mingw32-make platform=mingw_x86_64 STATIC_LINKING=1 HAVE_LIGHTREC=0 -j16
-cp mednafen_psx_libretro.dll libmednafen_psx.a
-# the reference, from the repo root
-cmake -S psxrecomp/runtime -B psxrecomp/runtime/build-win-beetle -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DPSX_DEBUG_TOOLS=ON -DPSX_EXECUTION_PROFILE=ENHANCED -DBUILD_TESTING=OFF -DPSX_RECOMP_UI=OFF
-cmake --build psxrecomp/runtime/build-win-beetle --target psx-beetle
-psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.bin \
-  --disc "disc/Circuit Breakers (USA).cue" --port 4803
-```
-
-- Beetle picks its BIOS by filename: copy SCPH-1001 as `analysis/oracle/bios/scph5501.bin`, or it boots OpenBIOS without
-  a message.
-- Without a window: `SDL_VIDEODRIVER=dummy` and `SDL_RENDER_DRIVER=software`, plus the mute and pad variables above.
-- It reports its frame in `ping`, runs at real-time pace and ignores `quit`, so stop the process you started. Only audio
-  tap 0 works. Two pads are always connected.
-- Pass absolute paths when another program launches it.
+- Only audio tap 0 works. Two pads are always connected.
 
 ## Layout
 
@@ -145,13 +127,8 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
   `check_release_assets.sh` (the kits), `smoke_boot.py` (boot test; the test itself is `port-common/tools/smoke_boot.py`),
   `port-common/tools/audit_exe.py` (no disc bytes in the
   exe). `.github/workflows/`: `release.yml`, `check-release.yml`.
-- The kit's build flavor (the cmake options of every player build) is in one file, `packaging/kit/cmake_options.txt`.
-  `Build_From_Disc.cmd`, `build_from_disc.sh`, `scripts/build_kit_cache.sh`, the CI compile check in `release.yml` and
-  the setup launcher's wizard (`codegen_setup.c`'s `rebuild_cmake_options_file`) all pass it to `psxrecomp_cli.py
-  rebuild --cmake-options-file`, which applies the `windows:` lines on Windows only.
-  Link-time optimisation (`windows: -DPSX_RUNTIME_IPO=ON`) is in the Windows flavor only: Linux builds with the
-  player's own compiler, and no test builds the game code there. `scripts/check_kit_options.py` fails when a path's
-  effective options drift; run it after touching any of them.
+- `packaging/kit/cmake_options.txt`: the kit's build flavor, the CMake options of every player build
+  (`port-common/kit/README.md`, "Build flavor"). Run `scripts/check_kit_options.py` after a change to it.
 
 ## Rules
 
@@ -171,7 +148,7 @@ psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.
 - **Branches and commits.** Every fix, feature or chore gets its own new branch from `main`. Commit only after the user
   has tested and OK'd the change; push and open PRs only when asked (push the fork first when the submodule pointer
   moved). Subjects `feat: …`, `fix: …`, `chore: …`; the body says why and gives the evidence. The repo's local git
-  config commits as "Ricardo Barros" with the GitHub noreply email. PRs are merged with merge commits; afterwards,
+  config has the commit name and the GitHub noreply email. PRs are merged with merge commits; afterwards,
   offer to delete the branch.
 - **Remote.** GitHub `thypirate/circuit-breakers-recomp`, private until the first release. Non-commercial use only:
   players bring their own disc and BIOS. Releases are build kits only.
