@@ -3,7 +3,7 @@ id = "cb.enhancement.controls"
 version = "1.0.0"
 name = "Analog Controls"
 author = "circuit-breakers-recomp"
-description = "Plays with a gamepad's stick and triggers through the game's own analog controller support. CB_CONTROLS=1 (0 = original, 2 = small dead zone) overrides the choice for a test run."
+description = "Plays with a gamepad's stick and triggers through the game's own analog controller support."
 resolver = "declarative"
 save_compatibility = "shared"
 

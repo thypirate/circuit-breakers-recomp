@@ -3,7 +3,7 @@ id = "cb.enhancement.detail"
 version = "1.0.0"
 name = "Car Detail"
 author = "circuit-breakers-recomp"
-description = "Draws every car with its full model and separate wheels at any distance, also the turning cars where you choose one. CB_CAR_DETAIL=1 (or 0) overrides the choice for a test run."
+description = "Draws every car with its full model and separate wheels at any distance, also the turning cars where you choose one."
 resolver = "declarative"
 save_compatibility = "shared"
 
