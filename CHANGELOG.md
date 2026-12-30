@@ -16,6 +16,9 @@ launcher.
 - **Framework updated to PSXRecomp b0ffcf29.** With the free OpenBIOS, numbers in a game's data files that are followed by
   letters are now read correctly. **Save states made with OpenBIOS in an older build no longer load**; memory cards
   keep working, and save states made with your own BIOS are not affected by this change.
+- **The left stick now moves through the in-game menu**, one step per push. Before, only the D-pad did.
+- **The launcher has its own pictures of the controller and the memory card.** They replace product photos that showed
+  another company's logos.
 
 ### Fixed
 
