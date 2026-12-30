@@ -11,21 +11,23 @@ launcher.
 
 ## [Unreleased]
 
-### Changed
-
-- **Framework updated to PSXRecomp b0ffcf29.** With the free OpenBIOS, numbers in a game's data files that are followed by
-  letters are now read correctly. **Save states made with OpenBIOS in an older build no longer load**; memory cards
-  keep working, and save states made with your own BIOS are not affected by this change.
-- **The left stick now moves through the in-game menu**, one step per push. Before, only the D-pad did.
-- **The launcher has its own pictures of the controller and the memory card.** They replace product photos that showed
-  another company's logos.
+## [0.2.1] - 2026-12-30
 
 ### Fixed
 
-- **`HOW_TO_RUN.txt` is now next to the built game after every kind of build.** Only `Build_From_Disc.cmd` copied it into
-  `build-release`; the setup window and `--prepare` did not.
-- **Build kits no longer hold screenshots.** The README picture and the framework's pictures of other games are left out,
-  and the release check now refuses any picture that is not on its list.
+- **`HOW_TO_RUN.txt` is now next to the built game after every kind of build.** Before, only `Build_From_Disc.cmd`
+  copied it into `build-release`; the setup window and `--prepare` did not.
+- **Build kits no longer hold screenshots.** The README picture and the framework's pictures of other games are left
+  out. The release check now refuses any picture that is not on its list.
+
+### Changed
+
+- **Framework updated to PSXRecomp b0ffcf29.** With the free OpenBIOS, a number followed by letters in a
+  game's data files is now read correctly. **Save states made with OpenBIOS in an older build no longer load**; memory
+  cards still work, and save states made with your own BIOS are not affected.
+- **The left stick now moves through the in-game menu**, one step per push. Before, only the D-pad did.
+- **The launcher has its own pictures of the controller and the memory card.** They replace product photos that showed
+  another company's logos.
 
 ## [0.2.0] - 2026-12-30
 

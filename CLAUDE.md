@@ -20,7 +20,7 @@ process carry over; their hook sites, byte patterns and addresses do not. The la
 game code and config at the root, `psxrecomp/` as a submodule on the fork `thypirate/psxrecomp`, branch
 `main`, and `recomp-ui/` (the launcher) on the fork `thypirate/recomp-ui`, branch `master`.
 
-Status (2026-12-30): latest release **v0.2.0** (`CHANGELOG.md`). **v0.1.0**, published 2026-12-23, was the first
+Status (2026-12-30): latest release **v0.2.1** (`CHANGELOG.md`). **v0.1.0**, published 2026-12-23, was the first
 release (build kits only, tag on main 38486b5). Playable on
 Windows. The user tested all courses (16 race and 16 battle, each also reversed) and the Windows kit (built with
 link-time optimisation); the v0.1.0 kit builds from the disc and races with SCPH-1001 and with OpenBIOS. `release.yml`
