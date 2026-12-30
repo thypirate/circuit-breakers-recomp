@@ -57,9 +57,10 @@ Build with the script (instead of CircuitBreakers.exe)
              ./build_from_disc.sh "/path/to/Circuit Breakers (USA).cue" --bios /path/to/SCPH1001.BIN
            On macOS add --app to also get a .app in release-macos/.
            If macOS blocks the script, run it as: bash build_from_disc.sh ...
-  When it is done, the game's folder (build-release\) opens with
-  CircuitBreakers_Recompiled.exe selected. Without Python installed,
-  Build_From_Disc.cmd uses the one CircuitBreakers.exe's setup brought.
+  When it is done, the window shows where the game is
+  (build-release\CircuitBreakers_Recompiled.exe on Windows). Without Python
+  installed, Build_From_Disc.cmd uses the one that CircuitBreakers.exe's
+  setup brought.
 
 The script and CircuitBreakers.exe run two steps of the psxrecomp framework:
   generate  verifies the disc and recompiles the game into generated/
