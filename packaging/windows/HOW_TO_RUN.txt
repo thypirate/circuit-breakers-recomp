@@ -10,7 +10,7 @@ Circuit Breakers Recompiled - Windows x64 (needs Windows 10 or later)
 
 The defaults are the recommended setup: 60 fps, 16:9, steady geometry, a longer
 view, full car models and analog controls, in a window. Change anything in the
-launcher before you press Play; settings apply on the next launch.
+launcher before you press Play; launcher settings apply on the next launch.
 
 Settings (in the launcher)
 
@@ -65,8 +65,13 @@ then open Configure.
 Two to four players: choose an input under Player 2, 3 and 4. Leave Multitap on
 (Settings > General); players 2 to 4 use it.
 
-In game: F10 opens the game menu. F7 (or Select + R1 on the gamepad) opens the
-save states. F shows the frame rate. Ctrl+F switches fullscreen. Change the keys
+Game menu: press F10, Ctrl+L or Select+L3 while you play. It has the display,
+graphics, sound and main game settings, and changes are saved. Some settings
+restart the game when the menu closes, and the menu says so: save first. The
+full menu needs the OpenGL renderer (the default); the other renderers show a
+smaller one. F7 (or Select+R1 on the gamepad) opens the save states screen.
+
+F shows the frame rate. Ctrl+F switches fullscreen. Change the keys
 on the launcher's Hotkeys page.
 
 Known: on a slower PC the heaviest courses can drop a little below 60 fps for a

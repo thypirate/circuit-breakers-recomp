@@ -38,6 +38,8 @@ original. The cars, courses and handling stay as they were.
   for all four players, through the game's own analog support. LB changes the weapon, RB uses it. The D-pad and the other
   buttons work as before. A smaller stick dead zone is optional.
 - **Vibration** for all four players.
+- **In-game menu** in the game's own style (F10, Ctrl+L or Select + L3): display, graphics, audio, game and system pages.
+  The full menu needs the OpenGL renderer; other renderers keep the small menu.
 - **Button remapping**: keyboard and gamepad buttons can be changed on the launcher's Controller page. By default the
   keyboard steers with the arrow keys; X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
 

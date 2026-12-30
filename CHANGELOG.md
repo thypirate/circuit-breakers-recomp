@@ -11,39 +11,34 @@ launcher.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
-- **New in-game menu.** F10, Ctrl+L, or Select + L3 on a controller now opens a full menu
-  in the game's own style: an arena floor where every setting is a glowing disc, drawn for this port in coarse pixels.
-  Five pages: Display (fullscreen, window size, scanlines, smoothing, dithering), Graphics (renderer, internal
-  resolution, PGXP, antialiasing, CRT filter), Audio (volume), Game (frame rate, picture shape and steady track)
-  and System (pause, restart, return to the launcher, quit). L1 and R1 change page, and the mouse works too. Changes are
-  saved and show in the launcher. Some settings restart the game when the menu closes, and the menu says so: save first.
-  The menu needs the OpenGL renderer; the others keep the small one.
-- **Save states screen in the same style.** F7 shows the slots as the numbers on the striped bar, with load, save and
-  back as discs and the selected slot's picture in the arena. The keys and buttons are the same as before.
-- **Launcher in the same style.** The launcher, its settings and the first-start setup that builds the game from your
-  disc use the menu's arena floor, hazard edge, colours and font. Everything is where it was.
+- **New in-game menu.** F10, Ctrl+L or Select + L3 opens a full menu in the game's own style, an arena floor where every
+  setting is a glowing disc. Five pages: Display, Graphics, Audio, Game (frame rate, picture shape and steady track) and
+  System. L1 and R1 change page; the mouse works too. Changes are saved. Some settings restart the game when the menu
+  closes, and the menu says so: save first. It needs the OpenGL renderer; the others keep the small menu.
+- **Save states screen in the same style.** F7 shows the slots as numbers on the striped bar, and the selected slot's
+  picture in the arena. The keys and buttons are the same as before.
+- **Launcher in the same style.** The launcher and the first-start setup use the menu's arena floor, hazard edge,
+  colours and font. Everything is where it was.
 
 ### Changed
 
-- **No folder window after a build.** When the Windows build finishes, the game's folder no longer opens in Explorer.
-  The build window still shows where the game is.
-
-- **Framework updated to PSXRecomp 12a19be4.** When the game writes the same display mode again (most games do it
-  every frame), the renderer no longer stops to wait for the game. The setup program can build the game without a
-  window (`--prepare`), for RecompLauncher. Test runs: injected debug input now hands Player 1 back as a neutral pad
-  when it ends, so a held direction no longer carries into a savestate. Quitting the game no longer writes a freeze
-  report. Reading the disc right after the game pauses it now takes as long as on a console. Builds with the Vulkan
-  renderer now follow the dithering setting there too; OpenGL draws the same picture as before.
-
-- **Options are read with the framework's helpers.** The game reads its launcher options through PSXRecomp's shared
-  option helpers instead of its own copies of the same code. Every option does what it did before.
-
-- **Release kits come from the shared pipeline in psx-port-common.** The kit scripts, the player scripts (`Build_From_Disc.cmd`, `build_from_disc.sh`, `play.sh`) and the release workflow are now one shared copy; this port keeps only its values in `packaging/port.env`. The player scripts pick up fixes the other ports already had: `build_from_disc.sh` also takes `--bios=`, `--disc` and `--disc=`, and `play.sh` takes `--bios`.
-
-- **No console logo in the launcher.** The launcher no longer shows the PlayStation shapes next to the game title, and
-  the build kit no longer carries official box art, disc art or console logos for other consoles.
+- **No folder window after a build.** Explorer no longer opens when the Windows build finishes. The build window still
+  shows where the game is.
+- **Framework updated to PSXRecomp 12a19be4.** The renderer no longer waits when the game sets the same display mode
+  again, and reading the disc right after a pause takes as long as on a console. The setup program can build the game
+  without a window (`--prepare`), and quitting no longer writes a freeze report. Builds with the Vulkan renderer now
+  follow the dithering setting; OpenGL draws the same picture as before. In test runs, debug input returns a neutral pad
+  when it ends.
+- **Options are read with the framework's helpers.** The game no longer keeps its own copies of that code. Every option
+  does what it did before.
+- **Release kits come from the shared pipeline in psx-port-common.** This port keeps only its values in
+  `packaging/port.env`. `build_from_disc.sh` also takes `--bios=`, `--disc` and `--disc=`, and `play.sh` takes `--bios`.
+- **No console logo in the launcher.** The PlayStation shapes are gone, and so are the official box art, disc art and
+  console logos in the build kit.
 
 ## [0.1.2] - 2026-12-23
 
