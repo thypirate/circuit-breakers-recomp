@@ -61,7 +61,7 @@ psxrecomp_add_game_runtime(psx-runtime
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/cb_controls.c"
 )
 
-# Stage game.toml and game_options.toml next to the exe for direct build/ launches.
+# Stage game.toml, game_options.toml and HOW_TO_RUN.txt next to the exe for direct build/ launches.
 psx_port_stage_configs(psx-runtime)
 
 # The in-game menu's drawing, kept in the shared code (port-common/menu, MIT; the font is Oxanium, SIL OFL).

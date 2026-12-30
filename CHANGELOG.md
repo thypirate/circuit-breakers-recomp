@@ -17,6 +17,11 @@ launcher.
   letters are now read correctly. **Save states made with OpenBIOS in an older build no longer load**; memory cards
   keep working, and save states made with your own BIOS are not affected by this change.
 
+### Fixed
+
+- **`HOW_TO_RUN.txt` is now next to the built game after every kind of build.** Only `Build_From_Disc.cmd` copied it into
+  `build-release`; the setup window and `--prepare` did not.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
