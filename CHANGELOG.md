@@ -11,6 +11,11 @@ launcher.
 
 ## [Unreleased]
 
+### Changed
+
+- **Framework updated to PSXRecomp bd1b1261.** The update is for the Vulkan renderer and other games; nothing changes in
+  this one.
+
 ## [0.2.1] - 2026-12-30
 
 ### Fixed
