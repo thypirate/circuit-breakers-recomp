@@ -17,31 +17,30 @@ Static recompilation of **Circuit Breakers** (USA, SLUS-00697) built on
 - **Disc**: USA (SLUS-00697), one data track and eight CD audio tracks with the music. The build checks the dump and
   refuses other versions and dumps with missing or cut music files.
 - **Runs natively**: the game's code is recompiled from your disc, so almost all of it runs as native code.
-- **Linux and macOS**: there are build kits, but nobody has played the game there yet.
+- **Linux and macOS**: build kits exist, but nobody has played the game there yet.
 
 # Features
 
 All are on by default. The first six are on the launcher's Mods page, where each one can be switched back to the
-original. The cars, courses and handling stay as they were.
+original. Cars, courses and handling stay unchanged.
 
-- **Smooth 60 fps**: races, battles and the 3D menus show one in-between picture for every picture of the original. The
-  game itself still runs at its original speed. The pause menu and the result page stay at 30: the game stands still
-  behind them.
-- **Widescreen**: races, battles and the 3D menus show more at the sides, with no stretching; rain and snow fall there
-  too. 16:9 by default, or "Fit to window" up to 21:9. The intro and logo screens stay 4:3.
-- **Full car models**: every car keeps its detailed model and separate wheels at any distance, also in the room where you
-  choose one. The original switches to a simpler model further away.
-- **Steady geometry (PGXP)**: roads, walls and cars no longer wobble, and textures stay straight instead of bending, also
-  in the underwater courses.
-- **Far view**: in races the course, cars and objects are drawn about twice as far before they fade into the sky.
+- **Smooth 60 fps**: races, battles and 3D menus show one in-between picture per original picture. The game keeps
+  its original speed. The pause menu and result page stay at 30.
+- **Widescreen**: races, battles and 3D menus show more at the sides without stretching. Rain and snow appear there
+  too. 16:9 is the default, or "Fit to window" goes up to 21:9. Intro and logo screens stay 4:3.
+- **Full car models**: every car keeps its detailed model and separate wheels at any distance, also in the room where
+  you choose one. The original uses a simpler model further away.
+- **Steady geometry (PGXP)**: roads, walls and cars no longer wobble and textures stay straight, also in the underwater
+  courses.
+- **Far view**: in races, the course, cars and objects are drawn about twice as far before they fade into the sky.
 - **Analog controls**: a gamepad's left stick steers gradually, the right trigger accelerates and the left trigger brakes,
-  for all four players, through the game's own analog support. LB changes the weapon, RB uses it. The D-pad and the other
-  buttons work as before. A smaller stick dead zone is optional.
+  for all four players. LB changes the weapon, RB uses it. The D-pad and other buttons work as before. The smaller
+  stick dead zone is optional.
 - **Vibration** for all four players.
-- **In-game menu** in the game's own style (F10, Ctrl+L or Select + L3): display, graphics, audio, game and system pages.
+- **In-game menu** (F10, Ctrl+L or Select + L3): display, graphics, audio, game and system pages.
   The full menu needs the OpenGL renderer; other renderers keep the small menu.
-- **Button remapping**: keyboard and gamepad buttons can be changed on the launcher's Controller page. By default the
-  keyboard steers with the arrow keys; X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
+- **Button remapping**: change keyboard and gamepad buttons on the launcher's Controller page. By default, the arrow
+  keys steer, X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
 
 |           |                              |
 | --------- | ---------------------------- |
@@ -60,32 +59,32 @@ You need:
   files together in one folder: tracks 2-9 hold the music.
 - **Recommended: an SCPH-1001 BIOS** dumped from your own console. Without one, the bundled
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
-- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits exist but are untested for
-  this game.
+- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits exist but are untested for this
+  game.
 
-Get the newest **build kit** from the [Releases](../../releases) page (on Windows,
+Get the newest **build kit** from the [Releases](../../releases) page (Windows:
 `CircuitBreakers-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that
-builds the game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+builds the game on your computer from your own disc. It holds no game code, disc data or Sony BIOS.
 
 1. Extract the kit to a short folder, such as `C:\Circuit`.
-2. Double-click **`CircuitBreakers.exe`**. The first time, it downloads the build tools once (about 200 MB, with their
-   own Python).
-3. Press **Browse Disc** and pick your disc's `.cue` file. A BIOS is optional.
-4. Press **Generate & rebuild**. It checks the disc and builds the game in a few minutes, then starts it.
+2. Double-click **`CircuitBreakers.exe`**. The first start downloads the build tools once (about 200 MB, with their own
+   Python).
+3. Press **Browse Disc** and choose your disc's `.cue` file. A BIOS is optional.
+4. Press **Generate & rebuild**. It checks the disc, builds in a few minutes, then starts the game.
 5. To play again, double-click `CircuitBreakers.exe`.
 
-A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` in the kit does the
-same build from a console window (it needs Python, or uses the one the setup installed). `BUILD_FROM_DISC.txt` in
-the kit has the details, and the Linux and macOS steps.
+A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` runs the same build in
+a console window. It needs Python, or uses the one the setup installed. `BUILD_FROM_DISC.txt` has the details and the
+Linux and macOS steps.
 
 For two to four players, choose an input under Player 2, 3 and 4 in the launcher.
 
 # Report a bug
 
 Found a bug? [Open a bug report](https://github.com/thypirate/circuit-breakers-recomp/issues/new?template=bug_report.yml).
-The form asks for the kit version, your system, your settings and where in the game it happened. A screenshot, a
-short video or a save state helps most. If the game crashed or froze, also attach `psx_last_run_report.json` from
-the kit folder or its `build-release` folder (it holds folder paths, so replace your user name in it first).
+The form asks for your kit version, system, settings and where in the game it happened. A screenshot, short video or
+save state helps most. For a crash or freeze, also attach `psx_last_run_report.json` from the kit folder or its
+`build-release` folder. It holds folder paths, so replace your user name in it first.
 
 # Build from source
 
