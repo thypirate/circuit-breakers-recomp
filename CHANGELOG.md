@@ -11,10 +11,16 @@ launcher.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vulkan: changing the aspect ratio during play can no longer hang the game** or upset the graphics driver. After a
+  serious graphics error the picture now stops while the game keeps running, instead of a crash. Only builds made with
+  the Vulkan SDK installed have the Vulkan renderer; OpenGL, the default, never had this fault.
+
 ### Changed
 
-- **Framework updated to PSXRecomp bd1b1261.** The update is for the Vulkan renderer and other games; nothing changes in
-  this one.
+- **Framework updated to PSXRecomp 2dd5406b**, which holds the Vulkan fix above. It also brings a controller fix for
+  another game; this game did not show that fault.
 
 ## [0.2.1] - 2026-12-30
 
