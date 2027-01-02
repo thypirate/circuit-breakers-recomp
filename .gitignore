@@ -99,6 +99,7 @@ starvation_dump.jsonl
 /generated/
 # Local notes and evidence (may quote addresses or decompiled code; never commit)
 /scratchpad.md
+/handoff-archive/
 /plan.md
 /why.md
 /evidence/
