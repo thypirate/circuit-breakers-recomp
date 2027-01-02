@@ -16,7 +16,8 @@
   ],
   "start": {
     "program": ["CircuitBreakers.exe", "play.sh"],
-    "args": ["--disc", "{input:game}"]
+    "args": ["--disc", "{input:game}"],
+    "env": { "RECOMP_UPDATE_CHECK": "0" }
   },
   "saves": ["{install}/saves/*.mcd"]
 }

@@ -82,6 +82,10 @@ Cover art: none is included. To show your own in the launcher, put a PNG, JPG
 or TGA image in artwork\SLUS-00697\ next to the exe. A file with "front" in its
 name is shown first.
 
+New versions: the launcher tells you when a new version is out. It asks GitHub
+at most once a day and downloads nothing. You can turn it off under
+Settings > General.
+
 Updating: memory card saves always carry over to a new build. Save states only
 load in the exact build that made them, so save to the memory card before you
 update. Copy settings.toml and the mods folder's state.toml to keep your

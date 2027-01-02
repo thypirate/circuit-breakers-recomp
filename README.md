@@ -41,6 +41,9 @@ original. Cars, courses and handling stay unchanged.
   The full menu needs the OpenGL renderer; other renderers keep the small menu.
 - **Button remapping**: change keyboard and gamepad buttons on the launcher's Controller page. By default, the arrow
   keys steer, X accelerates, Z brakes, W uses a weapon, R changes it and Enter pauses.
+- **Notice of a new version** in the launcher. The launcher tells you when a new version is out. It asks GitHub at most
+  once a day and downloads nothing. GitHub sees your internet address, as with every visit. You can turn it
+  off under Settings, General.
 
 |           |                              |
 | --------- | ---------------------------- |
