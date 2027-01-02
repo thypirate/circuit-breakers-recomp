@@ -37,7 +37,7 @@ the Linux and macOS builds. Features:
 | `src/cb_course.c` | draws the course pieces natively, with the game's packets, for speed; keeps grid lookups inside the course |
 | `src/cb_controls.c` | presents gamepads as the analog pad the game knows: stick, triggers, vibration for players 2-4 |
 
-Next steps: `plan.md` (local) and the newest entries in `scratchpad.md` (local).
+Next steps: `plan.md` (local) and the "Session handoff" in `scratchpad.md` (local).
 
 ## Disc facts
 
@@ -151,13 +151,13 @@ stop the process you started. Don't fall back to another emulator.
   moved). Subjects `feat: …`, `fix: …`, `chore: …`; the body says why and gives the evidence. The repo's local git
   config has the commit name and the GitHub noreply email. PRs are merged with merge commits; afterwards,
   offer to delete the branch.
-- **Remote.** GitHub `thypirate/circuit-breakers-recomp`, private until the first release. Non-commercial use only:
-  players bring their own disc and BIOS. Releases are build kits only.
+- **Remote.** GitHub `thypirate/circuit-breakers-recomp` (public). Non-commercial use only: players bring their own
+  disc and BIOS. Releases are build kits only.
 
 ## Conventions
 
 - `scratchpad.md` (local) is the running log: baseline facts, findings, decisions, open questions, and a "Session
-  handoff" at the end. `plan.md` (local) holds the phases and the next steps. Read both first; update both after every
+  handoff" at the top. `plan.md` (local) holds the phases and the next steps. Read both first; update both after every
   change or decision.
 - **Agent skills.** Load `ps1-recomp` before PSXRecomp work. It is a copy from `thypirate/psx-recomp-skills` in
   `.claude/skills/` and `.agents/skills/` (gitignored). Re-copy it after each skills release. A new worktree doesn't get
